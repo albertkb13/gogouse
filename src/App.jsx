@@ -1139,6 +1139,7 @@ export default function App() {
   const [activeCategory, setActiveCategory] = useState('all');
   const [activeType, setActiveType] = useState('all');
   const [listings, setListings] = useState(() => safeLoad('gogouse_listings', INITIAL_LISTINGS));
+  const [ownedIds, setOwnedIds] = useState(() => safeLoad('gogouse_owned_ids', []));
   const [savedIds, setSavedIds] = useState(() => safeLoad('gogouse_saved', []));
   const [likedIds, setLikedIds] = useState(() => safeLoad('gogouse_liked', []));
   const [bundleIds, setBundleIds] = useState(() => safeLoad('gogouse_bundle', []));
@@ -1227,6 +1228,7 @@ export default function App() {
   useEffect(() => { safeSave('gogouse_currency', preferredCurrency); }, [preferredCurrency]);
   useEffect(() => { safeSave('gogouse_shipping_address', shippingAddress); }, [shippingAddress]);
   useEffect(() => { safeSave('gogouse_listings', listings); }, [listings]);
+  useEffect(() => { safeSave('gogouse_owned_ids', ownedIds); }, [ownedIds]);
   useEffect(() => { safeSave('gogouse_saved', savedIds); }, [savedIds]);
   useEffect(() => { safeSave('gogouse_liked', likedIds); }, [likedIds]);
   useEffect(() => { safeSave('gogouse_bundle', bundleIds); }, [bundleIds]);
@@ -1426,10 +1428,12 @@ export default function App() {
     return formatPrice(converted, preferredCurrency);
   };
 
+  // Proprietatea nu mai depinde doar de numele curent (username), ca să nu dispară după schimbarea username-ului
   const isOwner = (item) => {
-    if (!user) return false;
-    if (item.user_id && user.id) return item.user_id === user.id;
-    return item.seller === user.name;
+    if (!item) return false;
+    if (ownedIds.includes(item.id)) return true;
+    if (user?.id && item.user_id) return item.user_id === user.id;
+    return false;
   };
 
   const getSellerKey = (item) => item.user_id || item.seller || 'seller';
@@ -1571,15 +1575,19 @@ export default function App() {
         last_username_change: nowIso,
         updated_at: nowIso,
       });
-      if (error) return showToast(`Username error: ${error.message}`);
+      if (error) return showToast(`Profile save: ${error.message}`);
     }
 
     setUser((prev) => (prev ? { ...prev, name: clean } : { id: `local-${Date.now()}`, name: clean, email: '' }));
     setLastUsernameChangeAt(nowIso);
+    // Actualizăm numele afișat pe anunțurile proprii fără a pierde user_id / ownedIds
+    setListings((prev) =>
+      prev.map((item) => (isOwner(item) ? { ...item, seller: clean } : item))
+    );
     showToast(t.usernameUpdatedToast);
   };
 
-  const myListings = useMemo(() => listings.filter((item) => isOwner(item)), [listings, user]);
+  const myListings = useMemo(() => listings.filter((item) => isOwner(item)), [listings, user, ownedIds]);
   const savedListings = useMemo(() => listings.filter((item) => savedIds.includes(item.id)), [listings, savedIds]);
   const myReviews = useMemo(() => {
     if (!user) return [];
@@ -1789,6 +1797,7 @@ export default function App() {
       await supabase.from('listings').delete().eq('id', item.id);
     }
     setListings((prev) => prev.filter((l) => l.id !== item.id));
+    setOwnedIds((prev) => prev.filter((id) => id !== item.id));
     setSavedIds((prev) => prev.filter((id) => id !== item.id));
     setLikedIds((prev) => prev.filter((id) => id !== item.id));
     setBundleIds((prev) => prev.filter((id) => id !== item.id));
@@ -1889,6 +1898,7 @@ export default function App() {
       await supabase.from('profiles').delete().eq('id', user.id);
     }
     setListings((prev) => prev.filter((l) => !isOwner(l)));
+    setOwnedIds([]);
     setSavedIds([]);
     setLikedIds([]);
     setBundleIds([]);
@@ -1940,6 +1950,7 @@ export default function App() {
           personalPickup: formPersonalPickup,
         };
         setListings((prev) => prev.map((l) => (l.id === editingListingId ? updated : l)));
+        setOwnedIds((prev) => (prev.includes(updated.id) ? prev : [...prev, updated.id]));
         if (updated.user_id && user?.id && updated.user_id === user.id) {
           supabase.from('listings').update({
             title: updated.title,
@@ -2008,6 +2019,7 @@ export default function App() {
       if (!error && data) savedItem = { ...newItem, id: data.id, user_id: data.user_id };
     }
     setListings((prev) => [savedItem, ...prev]);
+    setOwnedIds((prev) => (prev.includes(savedItem.id) ? prev : [...prev, savedItem.id]));
     resetForm();
     setPendingAuctionConfirm(null);
     setCurrentView('marketplace');
