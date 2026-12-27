@@ -182,19 +182,19 @@ const REPORT_REASONS = [
 const LANGUAGES = [
   { code: 'en', label: '🇬🇧 EN' },
   { code: 'ro', label: '🇷🇴 RO' },
+  { code: 'da', label: '🇩🇰 DA' },
   { code: 'no', label: '🇳🇴 NO' },
+  { code: 'sv', label: '🇸🇪 SV' },
   { code: 'de', label: '🇩🇪 DE' },
-  { code: 'ie', label: '🇮🇪 IE' },
-  { code: 'sr', label: '🇷🇸 SR' },
-  { code: 'bg', label: '🇧🇬 BG' },
+  { code: 'nl', label: '🇳🇱 NL' },
   { code: 'fr', label: '🇫🇷 FR' },
   { code: 'es', label: '🇪🇸 ES' },
   { code: 'it', label: '🇮🇹 IT' },
   { code: 'pt', label: '🇵🇹 PT' },
-  { code: 'nl', label: '🇳🇱 NL' },
-  { code: 'sv', label: '🇸🇪 SV' },
-  { code: 'da', label: '🇩🇰 DA' },
   { code: 'pl', label: '🇵🇱 PL' },
+  { code: 'bg', label: '🇧🇬 BG' },
+  { code: 'sr', label: '🇷🇸 SR' },
+  { code: 'ie', label: '🇮🇪 IE' },
 ];
 
 const BASE_TERMS_SECTIONS = {
@@ -399,6 +399,8 @@ const BASE_STRINGS = {
   usernameUpdatedToast: 'Username updated!',
   reviewSubmittedToast: 'Review published!',
   loginRequiredAction: 'Please sign in first.',
+  savedTab: 'Saved',
+  daysLeftLabel: 'days left',
 };
 
 const UI_STRINGS = {
@@ -452,7 +454,6 @@ const UI_STRINGS = {
     confirmAuctionTitle: 'Confirmă detaliile licitației',
     confirmAuctionBtn: 'Da, publică licitația',
     placeBid: 'Licitează',
-    currentBidLabel: 'Oferta curentă',
     bidTooLow: 'Suma licitată trebuie să fie mai mare de',
     bidPlaced: 'Ofertă plasată cu succes!',
     loginToBid: 'Te rugăm să te autentifici sau să îți faci cont pentru a licita.',
@@ -558,6 +559,334 @@ const UI_STRINGS = {
     usernameUpdatedToast: 'Username actualizat!',
     reviewSubmittedToast: 'Recenzia a fost publicată!',
     loginRequiredAction: 'Te rugăm să te autentifici mai întâi.',
+    savedTab: 'Salvate',
+    daysLeftLabel: 'zile rămase',
+  },
+  da: {
+    ...BASE_STRINGS,
+    marketplace: 'Markedsplads',
+    buildingMaterials: 'Byggematerialer',
+    freeItems: 'Gratis',
+    catFurniture: 'Møbler',
+    catElectronics: 'Elektronik',
+    catGarden: 'Have & Udendørs',
+    catFashion: 'Tøj & Sko',
+    catToys: 'Legetøj & Børn',
+    catSports: 'Cykler & Sport',
+    catBooks: 'Bøger & Kunst',
+    catOther: 'Andet',
+    heroTitle: 'Giv overskudsmaterialer og ting et nyt liv.',
+    heroSubtitle: 'Køb, sælg, donér eller byt byggematerialer, værktøj og hverdagsting sikkert.',
+    searchPlaceholder: 'Søg efter træ, vinduer, møbler, værktøj...',
+    searchBtn: 'Søg',
+    allCountries: 'Alle lande',
+    pickupOnly: 'Kun personlig afhentning',
+    postListing: 'Opret annonce',
+    signIn: 'Log ind',
+    myAccount: 'Min konto',
+    createTitle: 'Opret en annonce',
+    editTitle: 'Rediger annonce',
+    cancelBtn: 'Anuller',
+    listingTitleLabel: 'Annoncetitel *',
+    descriptionLabel: 'Beskriv varen, materialet eller standen...',
+    countryLabel: 'Land *',
+    cityLabel: 'By *',
+    postalCodeLabel: 'Postnummer',
+    publishBtn: 'Udgiv annonce',
+    saveChangesBtn: 'Gem ændringer',
+    shippingAddressTitle: 'Min leveringsadresse (privat)',
+    shippingAddressNote: 'Gemt lokalt på din enhed. Vises aldrig offentligt.',
+    fullNameLabel: 'Fulde navn',
+    streetLabel: 'Gade og husnummer',
+    phoneLabel: 'Telefonnummer',
+    saveAddressBtn: 'Gem adresse',
+    addressSavedToast: 'Leveringsadresse gemt privat.',
+    followBtn: 'Følg',
+    followingBtn: 'Følger',
+    followingTab: 'Følger',
+    reviewsTab: 'Anmeldelser',
+    savedTab: 'Gemt',
+    daysLeftLabel: 'dage tilbage',
+  },
+  de: {
+    ...BASE_STRINGS,
+    marketplace: 'Marktplatz',
+    buildingMaterials: 'Baumaterialien',
+    freeItems: 'Kostenlos',
+    catFurniture: 'Möbel',
+    catElectronics: 'Elektronik',
+    catGarden: 'Garten & Außen',
+    catFashion: 'Mode & Schuhe',
+    catToys: 'Spielzeug & Kinder',
+    catSports: 'Fahrräder & Sport',
+    catBooks: 'Bücher & Kunst',
+    catOther: 'Sonstiges',
+    heroTitle: 'Gib überschüssigen Materialien ein zweites Leben.',
+    heroSubtitle: 'Baumaterialien, Werkzeuge und Alltagsgegenstände sicher kaufen, verkaufen, verschenken oder tauschen.',
+    searchPlaceholder: 'Holz, Fenster, Möbel, Werkzeuge suchen...',
+    searchBtn: 'Suchen',
+    allCountries: 'Alle Länder',
+    pickupOnly: 'Nur Selbstabholung',
+    postListing: 'Inserat aufgeben',
+    signIn: 'Anmelden',
+    myAccount: 'Mein Konto',
+    createTitle: 'Inserat erstellen',
+    editTitle: 'Inserat bearbeiten',
+    cancelBtn: 'Abbrechen',
+    listingTitleLabel: 'Titel des Inserats *',
+    descriptionLabel: 'Beschreibe den Artikel, das Material oder den Zustand...',
+    countryLabel: 'Land *',
+    cityLabel: 'Stadt *',
+    postalCodeLabel: 'Postleitzahl',
+    publishBtn: 'Inserat veröffentlichen',
+    saveChangesBtn: 'Änderungen speichern',
+    shippingAddressTitle: 'Meine Lieferadresse (privat)',
+    shippingAddressNote: 'Lokal auf deinem Gerät gespeichert. Niemals öffentlich sichtbar.',
+    fullNameLabel: 'Vollständiger Name',
+    streetLabel: 'Straße und Hausnummer',
+    phoneLabel: 'Telefonnummer',
+    saveAddressBtn: 'Adresse speichern',
+    addressSavedToast: 'Lieferadresse privat gespeichert.',
+    followBtn: 'Folgen',
+    followingBtn: 'Folge ich',
+    followingTab: 'Gefolgt',
+    reviewsTab: 'Bewertungen',
+    savedTab: 'Gespeichert',
+    daysLeftLabel: 'Tage übrig',
+  },
+  no: {
+    ...BASE_STRINGS,
+    marketplace: 'Markedsplass',
+    buildingMaterials: 'Byggematerialer',
+    freeItems: 'Gratis',
+    catFurniture: 'Møbler',
+    catElectronics: 'Elektronikk',
+    catGarden: 'Hage & Ute',
+    catFashion: 'Klær & Sko',
+    catToys: 'Leker & Barn',
+    catSports: 'Sykler & Sport',
+    catBooks: 'Bøker & Kunst',
+    catOther: 'Annet',
+    heroTitle: 'Gi overskuddsmaterialer og ting et nytt liv.',
+    heroSubtitle: 'Kjøp, selg, gi bort eller bytt byggematerialer, verktøy og hverdagsvarer trygt.',
+    searchPlaceholder: 'Søk etter treverk, vinduer, møbler, verktøy...',
+    searchBtn: 'Søk',
+    allCountries: 'Alle land',
+    pickupOnly: 'Kun personlig henting',
+    postListing: 'Legg ut annonse',
+    signIn: 'Logg inn',
+    myAccount: 'Min konto',
+    createTitle: 'Opprett annonse',
+    editTitle: 'Rediger annonse',
+    cancelBtn: 'Avbryt',
+    publishBtn: 'Publiser annonse',
+    saveChangesBtn: 'Lagre endringer',
+    shippingAddressTitle: 'Min leveringsadresse (privat)',
+    fullNameLabel: 'Fullt navn',
+    streetLabel: 'Gate og nummer',
+    phoneLabel: 'Telefonnummer',
+    saveAddressBtn: 'Lagre adresse',
+    followBtn: 'Følg',
+    followingBtn: 'Følger',
+    followingTab: 'Følger',
+    reviewsTab: 'Vurderinger',
+    savedTab: 'Lagret',
+    daysLeftLabel: 'dager igjen',
+  },
+  sv: {
+    ...BASE_STRINGS,
+    marketplace: 'Marknadsplats',
+    buildingMaterials: 'Byggmaterial',
+    freeItems: 'Gratis',
+    catFurniture: 'Möbler',
+    catElectronics: 'Elektronik',
+    catGarden: 'Trädgård & Ute',
+    catFashion: 'Kläder & Skor',
+    catToys: 'Leksaker & Barn',
+    catSports: 'Cyklar & Sport',
+    catBooks: 'Böcker & Konst',
+    catOther: 'Övrigt',
+    heroTitle: 'Ge överblivet material ett nytt liv.',
+    heroSubtitle: 'Köp, sälj, skänk eller byt byggmaterial, verktyg och vardagsprylar tryggt.',
+    searchPlaceholder: 'Sök trä, fönster, möbler, verktyg...',
+    searchBtn: 'Sök',
+    allCountries: 'Alla länder',
+    pickupOnly: 'Endast upphämtning',
+    postListing: 'Skapa annons',
+    signIn: 'Logga in',
+    myAccount: 'Mitt konto',
+    createTitle: 'Skapa annons',
+    editTitle: 'Redigera annons',
+    cancelBtn: 'Avbryt',
+    publishBtn: 'Publicera annons',
+    saveChangesBtn: 'Spara ändringar',
+    shippingAddressTitle: 'Min leveransadress (privat)',
+    fullNameLabel: 'Fullständigt namn',
+    streetLabel: 'Gata och nummer',
+    phoneLabel: 'Telefonnummer',
+    saveAddressBtn: 'Spara adress',
+    followBtn: 'Följ',
+    followingBtn: 'Följer',
+    followingTab: 'Följer',
+    reviewsTab: 'Omdömen',
+    savedTab: 'Sparade',
+    daysLeftLabel: 'dagar kvar',
+  },
+  nl: {
+    ...BASE_STRINGS,
+    marketplace: 'Marktplaats',
+    buildingMaterials: 'Bouwmaterialen',
+    freeItems: 'Gratis',
+    catFurniture: 'Meubels',
+    catElectronics: 'Elektronica',
+    catGarden: 'Tuin & Buiten',
+    catFashion: 'Kleding & Schoenen',
+    catToys: 'Speelgoed & Kinderen',
+    catSports: 'Fietsen & Sport',
+    catBooks: 'Boeken & Kunst',
+    catOther: 'Overig',
+    heroTitle: 'Geef restmaterialen en spullen een tweede leven.',
+    searchPlaceholder: 'Zoek hout, ramen, meubels, gereedschap...',
+    searchBtn: 'Zoeken',
+    postListing: 'Plaats advertentie',
+    signIn: 'Inloggen',
+    myAccount: 'Mijn account',
+    shippingAddressTitle: 'Mijn bezorgadres (privé)',
+    saveAddressBtn: 'Adres opslaan',
+  },
+  fr: {
+    ...BASE_STRINGS,
+    marketplace: 'Marché',
+    buildingMaterials: 'Matériaux de construction',
+    freeItems: 'Gratuit',
+    catFurniture: 'Meubles',
+    catElectronics: 'Électronique',
+    catGarden: 'Jardin & Extérieur',
+    catFashion: 'Mode & Chaussures',
+    catToys: 'Jouets & Enfants',
+    catSports: 'Vélos & Sport',
+    catBooks: 'Livres & Art',
+    catOther: 'Autre',
+    heroTitle: 'Offrez une seconde vie aux matériaux et objets.',
+    searchPlaceholder: 'Rechercher bois, fenêtres, meubles, outils...',
+    searchBtn: 'Rechercher',
+    postListing: 'Publier une annonce',
+    signIn: 'Connexion',
+    myAccount: 'Mon compte',
+    shippingAddressTitle: 'Mon adresse de livraison (privée)',
+    saveAddressBtn: 'Enregistrer l’adresse',
+  },
+  es: {
+    ...BASE_STRINGS,
+    marketplace: 'Mercado',
+    buildingMaterials: 'Materiales de construcción',
+    freeItems: 'Gratis',
+    catFurniture: 'Muebles',
+    catElectronics: 'Electrónica',
+    catGarden: 'Jardín y Exterior',
+    catFashion: 'Moda y Calzado',
+    catToys: 'Juguetes y Niños',
+    catSports: 'Bicicletas y Deporte',
+    catBooks: 'Libros y Arte',
+    catOther: 'Otros',
+    heroTitle: 'Dale una segunda vida a materiales y objetos.',
+    searchPlaceholder: 'Buscar madera, ventanas, muebles, herramientas...',
+    searchBtn: 'Buscar',
+    postListing: 'Publicar anuncio',
+    signIn: 'Iniciar sesión',
+    myAccount: 'Mi cuenta',
+    shippingAddressTitle: 'Mi dirección de envío (privada)',
+    saveAddressBtn: 'Guardar dirección',
+  },
+  it: {
+    ...BASE_STRINGS,
+    marketplace: 'Mercatino',
+    buildingMaterials: 'Materiali edili',
+    freeItems: 'Gratis',
+    catFurniture: 'Mobili',
+    catElectronics: 'Elettronica',
+    catGarden: 'Giardino e Esterni',
+    catFashion: 'Moda e Scarpe',
+    catToys: 'Giochi e Bambini',
+    catSports: 'Bici e Sport',
+    catBooks: 'Libri e Arte',
+    catOther: 'Altro',
+    heroTitle: 'Dona una nuova vita a materiali e oggetti.',
+    searchPlaceholder: 'Cerca legno, finestre, mobili, attrezzi...',
+    searchBtn: 'Cerca',
+    postListing: 'Pubblica annuncio',
+    signIn: 'Accedi',
+    myAccount: 'Il mio account',
+    shippingAddressTitle: 'Il mio indirizzo di spedizione (privato)',
+    saveAddressBtn: 'Salva indirizzo',
+  },
+  pt: {
+    ...BASE_STRINGS,
+    marketplace: 'Mercado',
+    buildingMaterials: 'Materiais de construção',
+    freeItems: 'Grátis',
+    catFurniture: 'Móveis',
+    catElectronics: 'Eletrónica',
+    catGarden: 'Jardim e Exterior',
+    catFashion: 'Moda e Calçado',
+    catToys: 'Brinquedos e Crianças',
+    catSports: 'Bicicletas e Desporto',
+    catBooks: 'Livros e Arte',
+    catOther: 'Outros',
+    heroTitle: 'Dê uma nova vida a materiais e artigos.',
+    searchPlaceholder: 'Pesquisar madeira, janelas, móveis, ferramentas...',
+    searchBtn: 'Pesquisar',
+    postListing: 'Publicar anúncio',
+    signIn: 'Entrar',
+    myAccount: 'A minha conta',
+    shippingAddressTitle: 'A minha morada de entrega (privada)',
+    saveAddressBtn: 'Guardar morada',
+  },
+  pl: {
+    ...BASE_STRINGS,
+    marketplace: 'Rynek',
+    buildingMaterials: 'Materiały budowlane',
+    freeItems: 'Za darmo',
+    catFurniture: 'Meble',
+    catElectronics: 'Elektronika',
+    catGarden: 'Ogród i zewnątrz',
+    catFashion: 'Moda i obuwie',
+    catToys: 'Zabawki i dzieci',
+    catSports: 'Rowery i sport',
+    catBooks: 'Książki i sztuka',
+    catOther: 'Inne',
+    heroTitle: 'Daj materiałom i przedmiotom drugie życie.',
+    searchPlaceholder: 'Szukaj drewna, okien, mebli, narzędzi...',
+    searchBtn: 'Szukaj',
+    postListing: 'Dodaj ogłoszenie',
+    signIn: 'Zaloguj się',
+    myAccount: 'Moje konto',
+    shippingAddressTitle: 'Mój adres dostawy (prywatny)',
+    saveAddressBtn: 'Zapisz adres',
+  },
+  bg: {
+    ...BASE_STRINGS,
+    marketplace: 'Пазар',
+    buildingMaterials: 'Строителни материали',
+    freeItems: 'Безплатно',
+    searchBtn: 'Търси',
+    postListing: 'Публикувай обява',
+    signIn: 'Вход',
+    myAccount: 'Моят профил',
+    shippingAddressTitle: 'Моят адрес за доставка (личен)',
+    saveAddressBtn: 'Запази адреса',
+  },
+  sr: {
+    ...BASE_STRINGS,
+    marketplace: 'Berza',
+    buildingMaterials: 'Građevinski materijal',
+    freeItems: 'Besplatno',
+    searchBtn: 'Pretraži',
+    postListing: 'Objavi oglas',
+    signIn: 'Prijava',
+    myAccount: 'Moj nalog',
+    shippingAddressTitle: 'Moja adresa za isporuku (privatno)',
+    saveAddressBtn: 'Sačuvaj adresu',
   },
 };
 
@@ -703,13 +1032,48 @@ function compressImage(file, maxDim = 1200, quality = 0.78) {
   });
 }
 
+function compressImageToBlob(file, maxDim = 512, quality = 0.82) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Could not read image'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Invalid image file'));
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          if (width > height) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          } else {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+          }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        canvas.toBlob(
+          (blob) => (blob ? resolve(blob) : reject(new Error('Compression failed'))),
+          'image/jpeg',
+          quality
+        );
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 function mapSupabaseListing(row) {
   return {
     id: row.id,
     user_id: row.user_id,
     title: row.title || 'Listing',
     category: row.category || 'building',
-    subcategory: 'General',
+    subcategory: row.subcategory || 'General',
     type: row.is_auction ? 'bid' : Number(row.price) === 0 ? 'free' : 'sale',
     price: Number(row.price) || 0,
     currency: row.currency || 'EUR',
@@ -717,15 +1081,15 @@ function mapSupabaseListing(row) {
     bidCount: 0,
     endsAt: row.auction_ends_at ? new Date(row.auction_ends_at).getTime() : null,
     durationLabel: row.is_auction ? 'Auction' : '',
-    condition: 'Good Condition',
-    dimensions: '',
-    country: 'Europe',
-    city: 'Online',
-    postalCode: '',
+    condition: row.condition || 'Good Condition',
+    dimensions: row.dimensions || '',
+    country: row.country || 'Europe',
+    city: row.city || 'Online',
+    postalCode: row.postal_code || '',
     description: row.description || '',
     image: row.image_url || '',
     likes: 0,
-    seller: 'Verified Member',
+    seller: row.seller_name || 'Verified Member',
     personalPickup: Boolean(row.personal_pickup),
   };
 }
@@ -769,6 +1133,7 @@ export default function App() {
     })
   );
   const [searchQuery, setSearchQuery] = useState('');
+  const [appliedSearch, setAppliedSearch] = useState('');
   const [countryFilter, setCountryFilter] = useState('all');
   const [pickupOnly, setPickupOnly] = useState(false);
   const [activeCategory, setActiveCategory] = useState('all');
@@ -789,12 +1154,13 @@ export default function App() {
   const [nowTick, setNowTick] = useState(() => Date.now());
   const [locLoading, setLocLoading] = useState(false);
 
-  // Profile avatar & monthly username limit
-  const [userAvatar, setUserAvatar] = useState(() => safeLoad('gogouse_avatar', ''));
+  const [userAvatar, setUserAvatar] = useState(() => {
+    const saved = safeLoad('gogouse_avatar', '');
+    return saved && !String(saved).startsWith('data:') ? saved : '';
+  });
   const [usernameInput, setUsernameInput] = useState(() => safeLoad('gogouse_user', null)?.name || '');
   const [lastUsernameChangeAt, setLastUsernameChangeAt] = useState(() => safeLoad('gogouse_last_username_change', null));
 
-  // Follow & Reviews
   const [followingMap, setFollowingMap] = useState(() => safeLoad('gogouse_following', {}));
   const [reviews, setReviews] = useState(() => safeLoad('gogouse_reviews', []));
   const [reviewRating, setReviewRating] = useState(5);
@@ -895,13 +1261,56 @@ export default function App() {
       };
     };
 
+    const hydrateProfileFromDb = async (sessionUser) => {
+      if (!sessionUser?.id) return;
+      const meta = sessionUser.user_metadata || {};
+      const fallbackName =
+        meta.full_name || meta.name || (sessionUser.email ? sessionUser.email.split('@')[0] : 'Member');
+
+      const { data: profile, error } = await supabase
+        .from('profiles')
+        .select('username, avatar_url, last_username_change')
+        .eq('id', sessionUser.id)
+        .maybeSingle();
+
+      if (!mounted || error) return;
+
+      const resolvedName = profile?.username || fallbackName;
+      const resolvedAvatar =
+        profile?.avatar_url && !String(profile.avatar_url).startsWith('data:')
+          ? profile.avatar_url
+          : '';
+
+      setUser((prev) => ({
+        id: sessionUser.id,
+        name: resolvedName,
+        email: sessionUser.email || prev?.email || '',
+        provider: sessionUser.app_metadata?.provider || prev?.provider || 'supabase',
+      }));
+      setUsernameInput(resolvedName);
+      setUserAvatar(resolvedAvatar);
+      setLastUsernameChangeAt(profile?.last_username_change || null);
+    };
+
     supabase.auth.getSession().then(({ data }) => {
-      if (mounted && data?.session?.user) setUser(mapSessionUser(data.session.user));
+      if (!mounted) return;
+      const sessionUser = data?.session?.user;
+      if (sessionUser) {
+        setUser(mapSessionUser(sessionUser));
+        hydrateProfileFromDb(sessionUser);
+      }
     });
 
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!mounted) return;
-      setUser(session?.user ? mapSessionUser(session.user) : null);
+      const sessionUser = session?.user || null;
+      setUser(sessionUser ? mapSessionUser(sessionUser) : null);
+      if (sessionUser) {
+        hydrateProfileFromDb(sessionUser);
+      } else {
+        setUserAvatar('');
+        setLastUsernameChangeAt(null);
+      }
     });
 
     return () => {
@@ -1098,21 +1507,39 @@ export default function App() {
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > 10 * 1024 * 1024) return showToast('Max 10 MB');
+    if (!user?.id) {
+      setAuthModalOpen(true);
+      return showToast(t.loginRequiredAction);
+    }
     try {
-      const compressed = await compressImage(file, 400, 0.8);
-      setUserAvatar(compressed);
+      const blob = await compressImageToBlob(file, 512, 0.82);
+      const filePath = `${user.id}/avatar.jpg`;
+      const { error: uploadError } = await supabase.storage
+        .from('avatars')
+        .upload(filePath, blob, { contentType: 'image/jpeg', upsert: true, cacheControl: '3600' });
+      if (uploadError) return showToast(`Avatar upload: ${uploadError.message}`);
+
+      const { data: publicData } = supabase.storage.from('avatars').getPublicUrl(filePath);
+      const { error: profileError } = await supabase.from('profiles').upsert({
+        id: user.id,
+        username: user.name,
+        avatar_url: publicData.publicUrl,
+        updated_at: new Date().toISOString(),
+      });
+      if (profileError) return showToast(`Profile save: ${profileError.message}`);
+
+      setUserAvatar(`${publicData.publicUrl}?t=${Date.now()}`);
       showToast(t.uploadAvatar);
-      if (user?.id) {
-        await supabase.from('profiles').upsert({
-          id: user.id,
-          username: user.name,
-          avatar_url: compressed,
-          updated_at: new Date().toISOString(),
-        });
-      }
     } catch {
       showToast('Image error');
     }
+  };
+
+  const handleRemoveAvatar = async () => {
+    setUserAvatar('');
+    if (!user?.id) return;
+    await supabase.storage.from('avatars').remove([`${user.id}/avatar.jpg`]);
+    await supabase.from('profiles').update({ avatar_url: null, updated_at: new Date().toISOString() }).eq('id', user.id);
   };
 
   const remainingUsernameDays = useMemo(() => {
@@ -1127,23 +1554,29 @@ export default function App() {
     const clean = usernameInput.trim();
     if (!clean || clean.length < 2) return;
     if (remainingUsernameDays > 0) {
-      return showToast(`${t.usernameCooldownNote} (${remainingUsernameDays}d)`);
+      return showToast(`${t.usernameCooldownNote} (${remainingUsernameDays} ${t.daysLeftLabel})`);
     }
     const nowIso = new Date().toISOString();
-    setUser((prev) => (prev ? { ...prev, name: clean } : { id: `local-${Date.now()}`, name: clean, email: '' }));
-    setLastUsernameChangeAt(nowIso);
-    showToast(t.usernameUpdatedToast);
+    const cleanAvatarUrl =
+      userAvatar && !String(userAvatar).startsWith('data:')
+        ? String(userAvatar).split('?')[0]
+        : null;
 
     if (user?.id) {
       await supabase.auth.updateUser({ data: { full_name: clean } });
-      await supabase.from('profiles').upsert({
+      const { error } = await supabase.from('profiles').upsert({
         id: user.id,
         username: clean,
-        avatar_url: userAvatar || null,
+        avatar_url: cleanAvatarUrl,
         last_username_change: nowIso,
         updated_at: nowIso,
       });
+      if (error) return showToast(`Username error: ${error.message}`);
     }
+
+    setUser((prev) => (prev ? { ...prev, name: clean } : { id: `local-${Date.now()}`, name: clean, email: '' }));
+    setLastUsernameChangeAt(nowIso);
+    showToast(t.usernameUpdatedToast);
   };
 
   const myListings = useMemo(() => listings.filter((item) => isOwner(item)), [listings, user]);
@@ -1384,8 +1817,8 @@ export default function App() {
       if (activeType !== 'all' && item.type !== activeType) return false;
       if (countryFilter !== 'all' && item.country !== countryFilter) return false;
       if (pickupOnly && !item.personalPickup) return false;
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
+      const q = (appliedSearch || searchQuery).trim().toLowerCase();
+      if (q) {
         return (
           item.title.toLowerCase().includes(q) ||
           item.description.toLowerCase().includes(q) ||
@@ -1395,9 +1828,18 @@ export default function App() {
       }
       return true;
     });
-  }, [listings, activeCategory, activeType, countryFilter, pickupOnly, searchQuery]);
+  }, [listings, activeCategory, activeType, countryFilter, pickupOnly, searchQuery, appliedSearch]);
 
-  const navigateToMarketplace = () => { setActiveCategory('all'); setActiveType('all'); setCountryFilter('all'); setPickupOnly(false); setCurrentView('marketplace'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const navigateToMarketplace = () => {
+    setActiveCategory('all');
+    setActiveType('all');
+    setCountryFilter('all');
+    setPickupOnly(false);
+    setSearchQuery('');
+    setAppliedSearch('');
+    setCurrentView('marketplace');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
   const navigateToBuildingMaterials = () => { setActiveCategory('building'); setActiveType('all'); setCurrentView('marketplace'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   const navigateToFreeItems = () => { setActiveCategory('all'); setActiveType('free'); setCurrentView('marketplace'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 
@@ -1431,17 +1873,30 @@ export default function App() {
   const handleSignOut = async () => {
     await supabase.auth.signOut();
     setUser(null);
+    setUserAvatar('');
+    setLastUsernameChangeAt(null);
     setCurrentView('marketplace');
     showToast(t.logOut);
   };
 
   const handleDeleteAccount = async () => {
-    if (user?.id) await supabase.from('listings').delete().eq('user_id', user.id);
+    if (user?.id) {
+      await supabase.storage.from('avatars').remove([`${user.id}/avatar.jpg`]);
+      await supabase.from('listings').delete().eq('user_id', user.id);
+      await supabase.from('messages').delete().or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`);
+      await supabase.from('follows').delete().eq('follower_id', user.id);
+      await supabase.from('reviews').delete().eq('reviewer_id', user.id);
+      await supabase.from('profiles').delete().eq('id', user.id);
+    }
     setListings((prev) => prev.filter((l) => !isOwner(l)));
     setSavedIds([]);
     setLikedIds([]);
     setBundleIds([]);
     setChatMessages({});
+    setFollowingMap({});
+    setReviews([]);
+    setUserAvatar('');
+    setLastUsernameChangeAt(null);
     await supabase.auth.signOut();
     setUser(null);
     setDeleteAccountModal(false);
@@ -1486,7 +1941,14 @@ export default function App() {
         };
         setListings((prev) => prev.map((l) => (l.id === editingListingId ? updated : l)));
         if (updated.user_id && user?.id && updated.user_id === user.id) {
-          supabase.from('listings').update({ title: updated.title, description: updated.description, price: updated.price, currency: updated.currency, category: updated.category, image_url: updated.image || null }).eq('id', updated.id);
+          supabase.from('listings').update({
+            title: updated.title,
+            description: updated.description,
+            price: updated.price,
+            currency: updated.currency,
+            category: updated.category,
+            image_url: updated.image || null,
+          }).eq('id', updated.id);
         }
         resetForm();
         setCurrentView('profile');
@@ -1994,7 +2456,7 @@ export default function App() {
                 <input type="file" accept="image/*" onChange={handleAvatarUpload} className="hidden" />
               </label>
               {userAvatar && (
-                <button type="button" onClick={() => setUserAvatar('')} className="px-3 py-2 rounded-xl border text-xs font-bold text-red-700">
+                <button type="button" onClick={handleRemoveAvatar} className="px-3 py-2 rounded-xl border text-xs font-bold text-red-700">
                   {t.removeAvatar}
                 </button>
               )}
@@ -2022,7 +2484,7 @@ export default function App() {
               </div>
               <p className="text-[11px] text-[#52796F]">
                 {t.usernameCooldownNote}
-                {remainingUsernameDays > 0 ? ` (${remainingUsernameDays} days left)` : ''}
+                {remainingUsernameDays > 0 ? ` (${remainingUsernameDays} ${t.daysLeftLabel})` : ''}
               </p>
             </form>
           </div>
@@ -2078,7 +2540,7 @@ export default function App() {
 
           <div className="flex flex-wrap gap-2">
             <button onClick={() => setProfileTab('sells')} className={`px-4 py-2 rounded-xl text-xs font-bold ${profileTab === 'sells' ? 'bg-[#1B4332] text-white' : 'bg-white'}`}>{t.postListing} ({myListings.length})</button>
-            <button onClick={() => setProfileTab('saved')} className={`px-4 py-2 rounded-xl text-xs font-bold ${profileTab === 'saved' ? 'bg-[#1B4332] text-white' : 'bg-white'}`}>Saved ({savedListings.length})</button>
+            <button onClick={() => setProfileTab('saved')} className={`px-4 py-2 rounded-xl text-xs font-bold ${profileTab === 'saved' ? 'bg-[#1B4332] text-white' : 'bg-white'}`}>{t.savedTab} ({savedListings.length})</button>
             <button onClick={() => setProfileTab('following')} className={`px-4 py-2 rounded-xl text-xs font-bold ${profileTab === 'following' ? 'bg-[#1B4332] text-white' : 'bg-white'}`}>{t.followingTab} ({followingEntries.length})</button>
             <button onClick={() => setProfileTab('reviews')} className={`px-4 py-2 rounded-xl text-xs font-bold ${profileTab === 'reviews' ? 'bg-[#1B4332] text-white' : 'bg-white'}`}>{t.reviewsTab} ({myReviews.length})</button>
             <button onClick={() => setProfileTab('orders')} className={`px-4 py-2 rounded-xl text-xs font-bold ${profileTab === 'orders' ? 'bg-[#1B4332] text-white' : 'bg-white'}`}>{t.makeOffer} ({myOrders.length})</button>
@@ -2205,7 +2667,7 @@ export default function App() {
                 <Search className="w-5 h-5 text-[#52796F]" />
                 <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder={t.searchPlaceholder} className="w-full py-2 text-[#1B4332] text-sm focus:outline-none" />
               </div>
-              <button type="button" onClick={() => setCurrentView('marketplace')} className="px-6 py-2.5 rounded-xl bg-[#1B4332] text-white text-sm font-bold">{t.searchBtn}</button>
+              <button type="button" onClick={() => { setAppliedSearch(searchQuery); setCurrentView('marketplace'); }} className="px-6 py-2.5 rounded-xl bg-[#1B4332] text-white text-sm font-bold">{t.searchBtn}</button>
             </div>
           </div>
         </section>
@@ -2247,7 +2709,7 @@ export default function App() {
                 <Hand className="w-3.5 h-3.5" /> {t.pickupOnly}
               </button>
             </div>
-            {(activeCategory !== 'all' || activeType !== 'all' || countryFilter !== 'all' || pickupOnly) && (
+            {(activeCategory !== 'all' || activeType !== 'all' || countryFilter !== 'all' || pickupOnly || appliedSearch) && (
               <button onClick={navigateToMarketplace} className="text-xs font-bold text-[#52796F] hover:text-[#1B4332] underline">
                 {t.allCategories} ({listings.length})
               </button>
