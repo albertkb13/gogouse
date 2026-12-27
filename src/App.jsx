@@ -32,6 +32,9 @@ import {
   AlertTriangle,
   Mail,
   Info,
+  Pencil,
+  Trash2,
+  Maximize2,
 } from 'lucide-react';
 import { supabase } from './lib/supabase';
 
@@ -82,7 +85,7 @@ const REPORT_REASONS = [
   'Spam / duplicate listing',
 ];
 
-// --- 3. TRANSLATIONS (15 Languages with Flags) ---
+// --- 3. TRANSLATIONS ---
 const LANGUAGES = [
   { code: 'en', label: '🇬🇧 EN' },
   { code: 'ro', label: '🇷🇴 RO' },
@@ -117,16 +120,17 @@ const UI_STRINGS = {
     postListing: 'Post Listing',
     signIn: 'Sign In',
     signInRegister: 'Sign In / Register',
-    authDemoNote: 'Sign in with Google or email magic link via Supabase. Local fallback stays available if needed.',
+    authDemoNote: 'Sign in with Google or email magic link via Supabase.',
     namePlaceholder: 'Your name (optional)',
     emailPlaceholder: 'Email address',
     continueWithEmail: 'Continue with Email',
     myAccount: 'My Account',
     createTitle: 'Create a Listing',
+    editTitle: 'Edit Listing',
     cancelBtn: 'Cancel',
     listingTitleLabel: 'Listing Title *',
     descriptionLabel: 'Describe the item, material, or condition...',
-    photoLabel: 'Add Photo (optional, max 2 MB)',
+    photoLabel: 'Add Photo (max 10 MB, auto-compressed)',
     removePhoto: 'Remove photo',
     typeSale: 'For Sale',
     typeFree: 'Free / Donation',
@@ -151,6 +155,7 @@ const UI_STRINGS = {
     otherCity: 'Other (type manually)',
     customCityPlaceholder: 'Type your city or village...',
     publishBtn: 'Publish Listing',
+    saveChangesBtn: 'Save Changes',
     noListingsYet: 'No listings yet in',
     postFirstListing: 'Post the First Listing',
     allCategories: 'All',
@@ -166,7 +171,7 @@ const UI_STRINGS = {
     explore: 'Explore',
     legal: 'Legal',
     footerTagline: 'International circular-economy marketplace.',
-    cookieText: 'We use essential cookies and local storage to keep GOGOUSE working smoothly and remember your preferences. Read our',
+    cookieText: 'We use essential cookies and local storage to keep GOGOUSE working smoothly. Read our',
     acceptAll: 'Accept All',
     essentialOnly: 'Essential Only',
     aiSupport: 'AI Support',
@@ -181,9 +186,12 @@ const UI_STRINGS = {
     loginToMessage: 'Please sign in or register to message sellers or make an offer.',
     reportListing: 'Report Listing',
     reportSubmitted: 'Thank you. Your report has been recorded for review.',
-    viewDetails: 'Details',
     safetyNotice: 'Safety note: Inspect reclaimed materials and electronics before use. Never send cash or bank transfers outside the platform.',
     backToMarketplace: 'Back to Marketplace',
+    edit: 'Edit',
+    delete: 'Delete',
+    logOut: 'Log Out',
+    deleteAccount: 'Delete Account',
   },
   ro: {
     marketplace: 'Piață',
@@ -200,16 +208,17 @@ const UI_STRINGS = {
     postListing: 'Postează Anunț',
     signIn: 'Autentificare',
     signInRegister: 'Autentificare / Înregistrare',
-    authDemoNote: 'Autentificare prin Supabase (Google sau link pe email). Dacă e nevoie, rămâne și varianta locală.',
+    authDemoNote: 'Autentificare prin Supabase (Google sau link pe email).',
     namePlaceholder: 'Numele tău (opțional)',
     emailPlaceholder: 'Adresă de email',
     continueWithEmail: 'Continuă cu Email',
     myAccount: 'Contul meu',
     createTitle: 'Creează un Anunț',
+    editTitle: 'Editează Anunțul',
     cancelBtn: 'Anulează',
     listingTitleLabel: 'Titlul anunțului *',
     descriptionLabel: 'Descrie produsul, materialul sau starea acestuia...',
-    photoLabel: 'Adaugă poză (opțional, max 2 MB)',
+    photoLabel: 'Adaugă poză (max 10 MB, se comprimă automat)',
     removePhoto: 'Șterge poza',
     typeSale: 'De Vânzare',
     typeFree: 'Gratis / Donație',
@@ -234,6 +243,7 @@ const UI_STRINGS = {
     otherCity: 'Altul (introdu manual)',
     customCityPlaceholder: 'Scrie orașul sau satul...',
     publishBtn: 'Publică Anunțul',
+    saveChangesBtn: 'Salvează modificările',
     noListingsYet: 'Încă nu sunt anunțuri în',
     postFirstListing: 'Postează Primul Anunț',
     allCategories: 'Toate',
@@ -264,9 +274,12 @@ const UI_STRINGS = {
     loginToMessage: 'Te rugăm să te autentifici sau să îți faci cont pentru a trimite mesaje sau oferte.',
     reportListing: 'Raportează anunțul',
     reportSubmitted: 'Mulțumim. Raportul tău a fost înregistrat pentru verificare.',
-    viewDetails: 'Detalii',
     safetyNotice: 'Siguranță: Verifică materialele recuperate și electronicele înainte de utilizare. Nu trimite bani în avans în afara platformei.',
     backToMarketplace: 'Înapoi la Piață',
+    edit: 'Editează',
+    delete: 'Șterge',
+    logOut: 'Deconectare',
+    deleteAccount: 'Șterge contul',
   },
 };
 
@@ -341,6 +354,38 @@ function safeSave(key, value) {
   }
 }
 
+// Compress smartphone photos down to ~1200px JPEG so 10 MB photos upload cleanly
+function compressImage(file, maxDim = 1200, quality = 0.78) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Could not read image'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Invalid image file'));
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          if (width > height) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          } else {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+          }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 function mapSupabaseListing(row) {
   return {
     id: row.id,
@@ -388,6 +433,7 @@ function GogouseLogo({ light = false, showSlogan = false }) {
 
 export default function App() {
   const [currentView, setCurrentView] = useState('marketplace');
+  const [profileTab, setProfileTab] = useState('sells');
   const [language, setLanguage] = useState(() => safeLoad('gogouse_lang', 'en'));
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('all');
@@ -400,10 +446,13 @@ export default function App() {
   const [authEmail, setAuthEmail] = useState('');
   const [authName, setAuthName] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
+  const [deleteAccountModal, setDeleteAccountModal] = useState(false);
+  const [lightboxImage, setLightboxImage] = useState(null);
   const [toast, setToast] = useState(null);
   const [nowTick, setNowTick] = useState(() => Date.now());
 
-  // Create Listing Form State
+  // Create / Edit Listing Form State
+  const [editingListingId, setEditingListingId] = useState(null);
   const [formTitle, setFormTitle] = useState('');
   const [formCategory, setFormCategory] = useState('building');
   const [formSubcategory, setFormSubcategory] = useState('Timber and wood');
@@ -459,7 +508,7 @@ export default function App() {
     }
   });
 
-  // Buyer-Seller Chat & Vinted-style Offer State
+  // Buyer-Seller Chat & Offer State
   const [activeChatItem, setActiveChatItem] = useState(null);
   const [chatMessages, setChatMessages] = useState(() => safeLoad('gogouse_chats', {}));
   const [chatInput, setChatInput] = useState('');
@@ -484,7 +533,6 @@ export default function App() {
   // Sync Supabase Auth session
   useEffect(() => {
     let mounted = true;
-
     const mapSessionUser = (sessionUser) => {
       if (!sessionUser) return null;
       const meta = sessionUser.user_metadata || {};
@@ -541,6 +589,26 @@ export default function App() {
     setTimeout(() => setToast(null), 3200);
   };
 
+  const isOwner = (item) => {
+    if (!user) return false;
+    if (item.user_id && user.id) return item.user_id === user.id;
+    return item.seller === user.name;
+  };
+
+  const myListings = useMemo(() => listings.filter((item) => isOwner(item)), [listings, user]);
+  const savedListings = useMemo(() => listings.filter((item) => savedIds.includes(item.id)), [listings, savedIds]);
+  const myOrders = useMemo(() => {
+    const items = [];
+    Object.entries(chatMessages || {}).forEach(([listingId, msgs]) => {
+      const hasOffer = msgs.some((m) => m.isOffer);
+      if (hasOffer) {
+        const listing = listings.find((l) => l.id === listingId);
+        if (listing) items.push({ listing, messages: msgs.filter((m) => m.isOffer) });
+      }
+    });
+    return items;
+  }, [chatMessages, listings]);
+
   const handleCookieChoice = (choice) => {
     setCookieConsent(choice);
     try {
@@ -551,20 +619,78 @@ export default function App() {
     showToast(choice === 'accepted' ? 'Cookies accepted.' : 'Essential cookies only.');
   };
 
-  const handleImageUpload = (e) => {
+  const handleImageUpload = async (e) => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
-    if (file.size > 2 * 1024 * 1024) {
-      showToast('Image is too large. Please choose a file under 2 MB.');
+    if (file.size > 10 * 1024 * 1024) {
+      showToast('Image is too large (max 10 MB).');
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setFormImage(reader.result);
+    try {
+      const compressed = await compressImage(file, 1200, 0.78);
+      setFormImage(compressed);
+      showToast('Photo added & optimized!');
+    } catch {
+      showToast('Could not process that image. Try another photo.');
+    }
+  };
+
+  const resetForm = () => {
+    setEditingListingId(null);
+    setFormTitle('');
+    setFormDescription('');
+    setFormDimensions('');
+    setCustomCountry('');
+    setCustomCity('');
+    setFormPostalCode('');
+    setFormImage('');
+    setFormType('sale');
+    setFormPrice('1');
+  };
+
+  const startEditListing = (item) => {
+    setEditingListingId(item.id);
+    setFormTitle(item.title || '');
+    setFormCategory(item.category || 'building');
+    setFormSubcategory(item.subcategory || 'Timber and wood');
+    setFormDescription(item.description || '');
+    setFormType(item.type || 'sale');
+    setFormPrice(String(item.price || 1));
+    setFormCondition(item.condition || 'Good Condition');
+    setFormDimensions(item.dimensions || '');
+    if (GEO_DATA[item.country]) {
+      setFormCountry(item.country);
+      setCustomCountry('');
+      if ((GEO_DATA[item.country] || []).includes(item.city)) {
+        setFormCity(item.city);
+        setCustomCity('');
+      } else {
+        setFormCity('__OTHER__');
+        setCustomCity(item.city || '');
       }
-    };
-    reader.readAsDataURL(file);
+    } else {
+      setFormCountry('__OTHER__');
+      setCustomCountry(item.country || '');
+      setFormCity('__OTHER__');
+      setCustomCity(item.city || '');
+    }
+    setFormPostalCode(item.postalCode || '');
+    setFormImage(item.image || '');
+    setDetailItem(null);
+    setCurrentView('create');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleDeleteListing = async (item) => {
+    if (!window.confirm(`Delete "${item.title}"?`)) return;
+    if (item.user_id && user?.id && item.user_id === user.id) {
+      await supabase.from('listings').delete().eq('id', item.id);
+    }
+    setListings((prev) => prev.filter((l) => l.id !== item.id));
+    setSavedIds((prev) => prev.filter((id) => id !== item.id));
+    setLikedIds((prev) => prev.filter((id) => id !== item.id));
+    setDetailItem(null);
+    showToast('Listing deleted.');
   };
 
   const translateCondition = (cond) => {
@@ -664,7 +790,23 @@ export default function App() {
   const handleSignOut = async () => {
     await supabase.auth.signOut();
     setUser(null);
+    setCurrentView('marketplace');
     showToast('Signed out.');
+  };
+
+  const handleDeleteAccount = async () => {
+    if (user?.id) {
+      await supabase.from('listings').delete().eq('user_id', user.id);
+    }
+    setListings((prev) => prev.filter((l) => !isOwner(l)));
+    setSavedIds([]);
+    setLikedIds([]);
+    setChatMessages({});
+    await supabase.auth.signOut();
+    setUser(null);
+    setDeleteAccountModal(false);
+    setCurrentView('marketplace');
+    showToast('Your account data has been removed and signed out.');
   };
 
   const handlePublish = (e) => {
@@ -693,8 +835,48 @@ export default function App() {
       durationLabel = `${val} ${formBidDurationUnit}`;
     }
 
+    if (editingListingId) {
+      const existing = listings.find((l) => l.id === editingListingId);
+      if (existing) {
+        const updated = {
+          ...existing,
+          title: formTitle.trim(),
+          category: formCategory,
+          subcategory: formSubcategory,
+          type: formType,
+          price: formType === 'sale' || formType === 'bid' ? Number(formPrice) || 0 : 0,
+          condition: formCondition,
+          dimensions: formDimensions.trim(),
+          country: finalCountry,
+          city: finalCity,
+          postalCode: formPostalCode.trim(),
+          description: formDescription.trim(),
+          image: formImage || '',
+        };
+        setListings((prev) => prev.map((l) => (l.id === editingListingId ? updated : l)));
+        if (updated.user_id && user?.id && updated.user_id === user.id) {
+          supabase
+            .from('listings')
+            .update({
+              title: updated.title,
+              description: updated.description,
+              price: updated.price,
+              category: updated.category,
+              image_url: updated.image || null,
+            })
+            .eq('id', updated.id);
+        }
+        resetForm();
+        setCurrentView('profile');
+        setProfileTab('sells');
+        showToast('Listing updated!');
+        return;
+      }
+    }
+
     const newItem = {
       id: `l-${Date.now()}`,
+      user_id: user?.id || undefined,
       title: formTitle.trim(),
       category: formCategory,
       subcategory: formSubcategory,
@@ -736,7 +918,7 @@ export default function App() {
         category: newItem.category,
         is_auction: newItem.type === 'bid',
         auction_ends_at: newItem.endsAt ? new Date(newItem.endsAt).toISOString() : null,
-        image_url: newItem.image && newItem.image.startsWith('http') ? newItem.image : null,
+        image_url: newItem.image || null,
       };
       const { data, error } = await supabase.from('listings').insert(payload).select().single();
       if (!error && data) {
@@ -745,13 +927,7 @@ export default function App() {
     }
 
     setListings((prev) => [savedItem, ...prev]);
-    setFormTitle('');
-    setFormDescription('');
-    setFormDimensions('');
-    setCustomCountry('');
-    setCustomCity('');
-    setFormPostalCode('');
-    setFormImage('');
+    resetForm();
     setPendingAuctionConfirm(null);
     setCurrentView('marketplace');
     showToast(
@@ -851,7 +1027,7 @@ export default function App() {
     setContactName('');
     setContactEmail('');
     setContactMsg('');
-    showToast('Message sent! (Connect email backend when live.)');
+    showToast('Message sent!');
   };
 
   const handleSupportSend = (e) => {
@@ -861,14 +1037,12 @@ export default function App() {
     setSupportMessages((prev) => [...prev, { id: `u-${Date.now()}`, fromBot: false, text: userMsg }]);
     setSupportInput('');
     setTimeout(() => {
-      let reply = 'Thanks for reaching out! You can post a listing with the + button, or check our Terms, Privacy (GDPR), and Contact pages in the footer.';
+      let reply = 'Thanks for reaching out! Click your name in the top right to manage your listings, saved items, and orders.';
       const lower = userMsg.toLowerCase();
       if (lower.includes('fee') || lower.includes('3%') || lower.includes('escrow')) {
         reply = 'GOGOUSE charges a 3% service fee only on protected online escrow transactions (once payment integration is active).';
       } else if (lower.includes('free') || lower.includes('gratis')) {
         reply = 'Yes! You can list items for free by choosing "Free / Donation" in the Create Listing form.';
-      } else if (lower.includes('report') || lower.includes('scam') || lower.includes('raport')) {
-        reply = 'Click the small flag icon on any listing to report suspected scams, prohibited items, or misleading details.';
       }
       setSupportMessages((prev) => [...prev, { id: `b-${Date.now()}`, fromBot: true, text: reply }]);
     }, 350);
@@ -903,7 +1077,6 @@ export default function App() {
     e.preventDefault();
     if (!user) {
       setAuthModalOpen(true);
-      showToast(t.loginToMessage || 'Please sign in to message sellers.');
       return;
     }
     if (!chatInput.trim() || !activeChatItem) return;
@@ -921,7 +1094,6 @@ export default function App() {
   const handleSendOffer = (customAmount) => {
     if (!user) {
       setAuthModalOpen(true);
-      showToast(t.loginToMessage || 'Please sign in to make an offer.');
       return;
     }
     if (!activeChatItem || activeChatItem.type !== 'sale') return;
@@ -961,46 +1133,272 @@ export default function App() {
 
   const renderCategoryIcon = (catId, className = 'w-6 h-6') => {
     switch (catId) {
-      case 'building':
-        return <Hammer className={className} />;
-      case 'furniture':
-        return <Armchair className={className} />;
-      case 'electronics':
-        return <Tv className={className} />;
-      case 'garden':
-        return <Trees className={className} />;
-      case 'free':
-        return <Gift className={className} />;
-      default:
-        return <Package className={className} />;
+      case 'building': return <Hammer className={className} />;
+      case 'furniture': return <Armchair className={className} />;
+      case 'electronics': return <Tv className={className} />;
+      case 'garden': return <Trees className={className} />;
+      case 'free': return <Gift className={className} />;
+      default: return <Package className={className} />;
     }
   };
 
   const renderListingVisual = (item) => {
     const sub = (item.subcategory || '').toLowerCase();
-    if (sub.includes('brick')) {
-      return { Icon: BrickWall, bg: 'bg-amber-100/80', color: 'text-amber-800/70' };
-    }
-    if (sub.includes('door') || sub.includes('window')) {
-      return { Icon: DoorOpen, bg: 'bg-sky-100/80', color: 'text-sky-800/70' };
-    }
-    if (item.category === 'building') {
-      return { Icon: Hammer, bg: 'bg-emerald-100/70', color: 'text-[#1B4332]/60' };
-    }
-    if (item.category === 'furniture') {
-      return { Icon: Armchair, bg: 'bg-orange-100/70', color: 'text-orange-800/60' };
-    }
-    if (item.category === 'electronics') {
-      return { Icon: Tv, bg: 'bg-indigo-100/70', color: 'text-indigo-800/60' };
-    }
-    if (item.category === 'garden') {
-      return { Icon: Trees, bg: 'bg-lime-100/70', color: 'text-lime-800/60' };
-    }
+    if (sub.includes('brick')) return { Icon: BrickWall, bg: 'bg-amber-100/80', color: 'text-amber-800/70' };
+    if (sub.includes('door') || sub.includes('window')) return { Icon: DoorOpen, bg: 'bg-sky-100/80', color: 'text-sky-800/70' };
+    if (item.category === 'building') return { Icon: Hammer, bg: 'bg-emerald-100/70', color: 'text-[#1B4332]/60' };
+    if (item.category === 'furniture') return { Icon: Armchair, bg: 'bg-orange-100/70', color: 'text-orange-800/60' };
+    if (item.category === 'electronics') return { Icon: Tv, bg: 'bg-indigo-100/70', color: 'text-indigo-800/60' };
+    if (item.category === 'garden') return { Icon: Trees, bg: 'bg-lime-100/70', color: 'text-lime-800/60' };
     return { Icon: ShoppingBag, bg: 'bg-[#E9E4D8]', color: 'text-[#1B4332]/50' };
+  };
+
+  const renderListingCard = (item) => {
+    const isLiked = likedIds.includes(item.id);
+    const isSaved = savedIds.includes(item.id);
+    const owner = isOwner(item);
+    const { Icon: VisualIcon, bg, color } = renderListingVisual(item);
+    return (
+      <div
+        key={item.id}
+        className="bg-white rounded-3xl border border-[#1B4332]/10 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col"
+      >
+        <div
+          onClick={() => (item.image ? setLightboxImage({ src: item.image, title: item.title }) : setDetailItem(item))}
+          className={`relative h-56 ${bg} flex flex-col items-center justify-center p-2 cursor-pointer overflow-hidden group`}
+        >
+          {item.image ? (
+            <>
+              <img src={item.image} alt={item.title} className="w-full h-full object-contain bg-black/5 rounded-2xl" />
+              <div className="absolute bottom-2 right-2 px-2 py-1 rounded-lg bg-black/60 text-white text-[10px] font-bold flex items-center gap-1 opacity-90 group-hover:opacity-100">
+                <Maximize2 className="w-3 h-3" /> Zoom
+              </div>
+            </>
+          ) : (
+            <>
+              <VisualIcon className={`w-12 h-12 ${color} mb-1.5`} />
+              <span className="text-[11px] font-semibold text-[#52796F]">
+                {translateCondition(item.condition)}
+              </span>
+            </>
+          )}
+          <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#1B4332] text-white flex items-center gap-1 shadow">
+            {item.type === 'bid' ? (
+              <>
+                <Gavel className="w-3 h-3" /> €{item.currentBid || item.price}
+              </>
+            ) : item.type === 'free' ? (
+              t.typeFree
+            ) : item.type === 'exchange' ? (
+              t.typeExchange
+            ) : (
+              `€${item.price}`
+            )}
+          </span>
+          <div className="absolute top-3 right-3 flex gap-1.5" onClick={(e) => e.stopPropagation()}>
+            <button
+              onClick={() => setReportItem(item)}
+              className="w-8 h-8 rounded-full bg-white/90 flex items-center justify-center text-[#52796F] hover:text-red-600 hover:bg-white shadow-sm"
+              title={t.reportListing || 'Report listing'}
+            >
+              <Flag className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={() => toggleSave(item.id)}
+              className="w-8 h-8 rounded-full bg-white/90 flex items-center justify-center text-[#1B4332] hover:bg-white shadow-sm"
+              title="Save"
+            >
+              <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-[#1B4332]' : ''}`} />
+            </button>
+            <button
+              onClick={() => toggleLike(item.id)}
+              className="w-8 h-8 rounded-full bg-white/90 flex items-center justify-center text-[#1B4332] hover:bg-white shadow-sm"
+              title="Like"
+            >
+              <Heart className={`w-4 h-4 ${isLiked ? 'fill-red-500 text-red-500' : ''}`} />
+            </button>
+          </div>
+        </div>
+
+        <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
+          <div onClick={() => setDetailItem(item)} className="cursor-pointer">
+            <h3 className="font-bold text-base text-[#1B4332] line-clamp-1 hover:underline">{item.title}</h3>
+            <p className="text-xs text-[#52796F] mt-1 line-clamp-2">{item.description}</p>
+          </div>
+
+          <div className="pt-3 border-t border-[#1B4332]/10 flex items-center justify-between text-xs text-[#52796F]">
+            <span className="flex items-center gap-1">
+              <MapPin className="w-3.5 h-3.5" /> {item.city}, {item.country}
+            </span>
+            {item.type === 'bid' && item.endsAt ? (
+              <span className="font-semibold text-[#1B4332] flex items-center gap-1">
+                <Clock className="w-3.5 h-3.5" /> {formatTimeRemaining(item.endsAt)}
+              </span>
+            ) : (
+              <span className="font-semibold text-[#1B4332] flex items-center gap-1">
+                <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" /> {item.likes + (isLiked ? 1 : 0)}
+              </span>
+            )}
+          </div>
+
+          {owner ? (
+            <div className="flex gap-2">
+              <button
+                onClick={() => startEditListing(item)}
+                className="flex-1 py-2 rounded-xl bg-[#F5F0E6] hover:bg-[#1B4332] text-[#1B4332] hover:text-white text-xs font-bold transition flex items-center justify-center gap-1"
+              >
+                <Pencil className="w-3.5 h-3.5" /> {t.edit}
+              </button>
+              <button
+                onClick={() => handleDeleteListing(item)}
+                className="flex-1 py-2 rounded-xl bg-red-50 hover:bg-red-600 text-red-700 hover:text-white text-xs font-bold transition flex items-center justify-center gap-1"
+              >
+                <Trash2 className="w-3.5 h-3.5" /> {t.delete}
+              </button>
+            </div>
+          ) : item.type === 'bid' ? (
+            <button
+              onClick={() => openBidForItem(item)}
+              className="w-full py-2 rounded-xl bg-[#2D6A4F] hover:bg-[#1B4332] text-white text-xs font-bold transition flex items-center justify-center gap-1.5"
+            >
+              <Gavel className="w-3.5 h-3.5" /> {t.placeBid || 'Place Bid'} ({item.bidCount || 0})
+            </button>
+          ) : (
+            <button
+              onClick={() => openChatForItem(item)}
+              className="w-full py-2 rounded-xl bg-[#F5F0E6] hover:bg-[#1B4332] text-[#1B4332] hover:text-white text-xs font-bold transition flex items-center justify-center gap-1.5"
+            >
+              <MessageCircle className="w-3.5 h-3.5" /> {t.messageSeller || 'Message / Offer'}
+            </button>
+          )}
+        </div>
+      </div>
+    );
   };
 
   const renderContent = () => {
     switch (currentView) {
+      case 'profile':
+        return (
+          <div className="max-w-5xl mx-auto px-4 py-10 space-y-6">
+            <div className="bg-white rounded-3xl border border-[#1B4332]/10 p-6 sm:p-8 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-center gap-4">
+                <div className="w-14 h-14 rounded-2xl bg-[#1B4332] text-[#F5F0E6] flex items-center justify-center">
+                  <User className="w-7 h-7" />
+                </div>
+                <div>
+                  <h1 className="text-2xl font-extrabold text-[#1B4332]">{user?.name || 'My Account'}</h1>
+                  <p className="text-xs text-[#52796F]">{user?.email}</p>
+                </div>
+              </div>
+              <button
+                onClick={navigateToMarketplace}
+                className="text-xs font-bold text-[#52796F] hover:text-[#1B4332] self-start sm:self-auto"
+              >
+                ← {t.backToMarketplace}
+              </button>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {[
+                { id: 'sells', label: `My Listings / Sells (${myListings.length})` },
+                { id: 'saved', label: `Saved Items (${savedListings.length})` },
+                { id: 'orders', label: `Orders & Offers (${myOrders.length})` },
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setProfileTab(tab.id)}
+                  className={`px-4 py-2 rounded-xl text-xs font-bold transition ${
+                    profileTab === tab.id
+                      ? 'bg-[#1B4332] text-white'
+                      : 'bg-white text-[#1B4332] border border-[#1B4332]/15 hover:bg-[#F5F0E6]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            {profileTab === 'sells' && (
+              myListings.length === 0 ? (
+                <div className="bg-white rounded-3xl border border-[#1B4332]/10 p-10 text-center space-y-3">
+                  <p className="text-sm font-bold text-[#1B4332]">You haven’t posted any listings yet.</p>
+                  <button
+                    onClick={() => { resetForm(); setCurrentView('create'); }}
+                    className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#1B4332] text-white text-xs font-bold"
+                  >
+                    <Plus className="w-4 h-4" /> {t.postListing}
+                  </button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {myListings.map(renderListingCard)}
+                </div>
+              )
+            )}
+
+            {profileTab === 'saved' && (
+              savedListings.length === 0 ? (
+                <div className="bg-white rounded-3xl border border-[#1B4332]/10 p-10 text-center">
+                  <p className="text-sm font-bold text-[#1B4332]">No saved items yet. Tap the bookmark icon on any listing.</p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {savedListings.map(renderListingCard)}
+                </div>
+              )
+            )}
+
+            {profileTab === 'orders' && (
+              myOrders.length === 0 ? (
+                <div className="bg-white rounded-3xl border border-[#1B4332]/10 p-10 text-center">
+                  <p className="text-sm font-bold text-[#1B4332]">No orders or sent offers yet.</p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {myOrders.map(({ listing, messages }) => (
+                    <div key={listing.id} className="bg-white rounded-2xl border border-[#1B4332]/10 p-4 flex items-center justify-between gap-4">
+                      <div>
+                        <p className="font-bold text-sm text-[#1B4332]">{listing.title}</p>
+                        <p className="text-xs text-[#52796F]">
+                          Latest: {messages[messages.length - 1]?.text}
+                        </p>
+                      </div>
+                      <button
+                        onClick={() => openChatForItem(listing)}
+                        className="px-4 py-2 rounded-xl bg-[#F5F0E6] hover:bg-[#1B4332] text-[#1B4332] hover:text-white text-xs font-bold"
+                      >
+                        Open Chat
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )
+            )}
+
+            <div className="bg-white rounded-3xl border border-[#1B4332]/10 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <p className="text-sm font-bold text-[#1B4332]">Account Actions</p>
+                <p className="text-xs text-[#52796F]">Log out of this device or permanently remove your account data.</p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  onClick={handleSignOut}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-[#1B4332]/20 hover:bg-[#F5F0E6] text-[#1B4332] text-xs font-bold"
+                >
+                  <LogOut className="w-4 h-4" /> {t.logOut}
+                </button>
+                <button
+                  onClick={() => setDeleteAccountModal(true)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-600 text-red-700 hover:text-white text-xs font-bold transition"
+                >
+                  <Trash2 className="w-4 h-4" /> {t.deleteAccount}
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+
       case 'create': {
         const selectedCatObj = CATEGORIES.find((c) => c.id === formCategory) || CATEGORIES[0];
         const citiesForCountry = GEO_DATA[formCountry] || [];
@@ -1009,9 +1407,14 @@ export default function App() {
           <div className="max-w-2xl mx-auto px-4 py-10">
             <div className="bg-white rounded-3xl border border-[#1B4332]/10 p-6 sm:p-8 shadow-sm">
               <div className="flex items-center justify-between mb-6">
-                <h1 className="text-2xl font-extrabold text-[#1B4332]">{t.createTitle}</h1>
+                <h1 className="text-2xl font-extrabold text-[#1B4332]">
+                  {editingListingId ? t.editTitle : t.createTitle}
+                </h1>
                 <button
-                  onClick={() => setCurrentView('marketplace')}
+                  onClick={() => {
+                    resetForm();
+                    setCurrentView('marketplace');
+                  }}
                   className="text-xs font-bold text-[#52796F] hover:text-[#1B4332]"
                 >
                   {t.cancelBtn}
@@ -1034,7 +1437,7 @@ export default function App() {
                 <div className="p-4 rounded-2xl border border-dashed border-[#1B4332]/25 bg-[#F5F0E6]/40 space-y-2">
                   <label className="flex items-center gap-2 text-xs font-bold text-[#1B4332] cursor-pointer">
                     <ImageIcon className="w-4 h-4" />
-                    <span>{t.photoLabel || 'Add Photo (optional, max 2 MB)'}</span>
+                    <span>{t.photoLabel}</span>
                     <input
                       type="file"
                       accept="image/*"
@@ -1043,14 +1446,19 @@ export default function App() {
                     />
                   </label>
                   {formImage && (
-                    <div className="relative w-full h-40 rounded-xl overflow-hidden border border-[#1B4332]/15">
-                      <img src={formImage} alt="Preview" className="w-full h-full object-cover" />
+                    <div className="relative w-full h-56 rounded-xl overflow-hidden border border-[#1B4332]/15 bg-black/5">
+                      <img
+                        src={formImage}
+                        alt="Preview"
+                        onClick={() => setLightboxImage({ src: formImage, title: formTitle || 'Preview' })}
+                        className="w-full h-full object-contain cursor-pointer"
+                      />
                       <button
                         type="button"
                         onClick={() => setFormImage('')}
-                        className="absolute top-2 right-2 px-2.5 py-1 rounded-lg bg-white/90 text-[#1B4332] text-[11px] font-bold shadow"
+                        className="absolute top-2 right-2 px-2.5 py-1 rounded-lg bg-white/90 text-red-700 text-[11px] font-bold shadow"
                       >
-                        {t.removePhoto || 'Remove photo'}
+                        {t.removePhoto}
                       </button>
                     </div>
                   )}
@@ -1068,9 +1476,7 @@ export default function App() {
                     className={inputClass}
                   >
                     {CATEGORIES.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {t[c.key] || c.id}
-                      </option>
+                      <option key={c.id} value={c.id}>{t[c.key] || c.id}</option>
                     ))}
                   </select>
 
@@ -1080,40 +1486,30 @@ export default function App() {
                     className={inputClass}
                   >
                     {selectedCatObj.subs.map((sub) => (
-                      <option key={sub} value={sub}>
-                        {sub === 'Timber and wood' ? t.subTimber || sub : sub}
-                      </option>
+                      <option key={sub} value={sub}>{sub === 'Timber and wood' ? t.subTimber || sub : sub}</option>
                     ))}
                   </select>
                 </div>
 
-                <div>
-                  <textarea
-                    rows={4}
-                    value={formDescription}
-                    onChange={(e) => setFormDescription(e.target.value)}
-                    placeholder={t.descriptionLabel}
-                    className={inputClass}
-                  />
-                </div>
+                <textarea
+                  rows={4}
+                  value={formDescription}
+                  onChange={(e) => setFormDescription(e.target.value)}
+                  placeholder={t.descriptionLabel}
+                  className={inputClass}
+                />
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <select value={formType} onChange={(e) => setFormType(e.target.value)} className={inputClass}>
                     <option value="sale">{t.typeSale}</option>
                     <option value="free">{t.typeFree}</option>
                     <option value="exchange">{t.typeExchange}</option>
-                    <option value="bid">{t.typeBid || 'Auction (BID)'}</option>
+                    <option value="bid">{t.typeBid}</option>
                   </select>
 
-                  <select
-                    value={formCondition}
-                    onChange={(e) => setFormCondition(e.target.value)}
-                    className={inputClass}
-                  >
+                  <select value={formCondition} onChange={(e) => setFormCondition(e.target.value)} className={inputClass}>
                     {CONDITIONS.map((cond) => (
-                      <option key={cond} value={cond}>
-                        {translateCondition(cond)}
-                      </option>
+                      <option key={cond} value={cond}>{translateCondition(cond)}</option>
                     ))}
                   </select>
                 </div>
@@ -1121,7 +1517,7 @@ export default function App() {
                 {(formType === 'sale' || formType === 'bid') && (
                   <div>
                     <label className="block text-xs font-bold text-[#1B4332] mb-1">
-                      {formType === 'bid' ? t.startingBidLabel || 'Starting Bid (EUR) *' : t.priceLabel}
+                      {formType === 'bid' ? t.startingBidLabel : t.priceLabel}
                     </label>
                     <input
                       type="number"
@@ -1133,11 +1529,9 @@ export default function App() {
                   </div>
                 )}
 
-                {formType === 'bid' && (
+                {formType === 'bid' && !editingListingId && (
                   <div className="p-4 rounded-2xl bg-[#F5F0E6]/70 border border-[#1B4332]/15 space-y-2">
-                    <label className="block text-xs font-bold text-[#1B4332]">
-                      {t.durationLabel || 'Auction Duration (60 min – 7 days) *'}
-                    </label>
+                    <label className="block text-xs font-bold text-[#1B4332]">{t.durationLabel}</label>
                     <div className="grid grid-cols-2 gap-3">
                       <input
                         type="number"
@@ -1149,12 +1543,7 @@ export default function App() {
                       />
                       <select
                         value={formBidDurationUnit}
-                        onChange={(e) => {
-                          const unit = e.target.value;
-                          setFormBidDurationUnit(unit);
-                          if (unit === 'minutes' && Number(formBidDurationValue) < 60) setFormBidDurationValue('60');
-                          if (unit === 'days' && Number(formBidDurationValue) > 7) setFormBidDurationValue('7');
-                        }}
+                        onChange={(e) => setFormBidDurationUnit(e.target.value)}
                         className={inputClass}
                       >
                         <option value="minutes">Minutes (min 60)</option>
@@ -1165,15 +1554,13 @@ export default function App() {
                   </div>
                 )}
 
-                <div>
-                  <input
-                    type="text"
-                    value={formDimensions}
-                    onChange={(e) => setFormDimensions(e.target.value)}
-                    placeholder={t.dimensionsLabel}
-                    className={inputClass}
-                  />
-                </div>
+                <input
+                  type="text"
+                  value={formDimensions}
+                  onChange={(e) => setFormDimensions(e.target.value)}
+                  placeholder={t.dimensionsLabel}
+                  className={inputClass}
+                />
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
@@ -1183,21 +1570,15 @@ export default function App() {
                       onChange={(e) => {
                         const c = e.target.value;
                         setFormCountry(c);
-                        if (c === '__OTHER__') {
-                          setFormCity('__OTHER__');
-                        } else {
-                          setFormCity((GEO_DATA[c] && GEO_DATA[c][0]) || '__OTHER__');
-                        }
+                        setFormCity(c === '__OTHER__' ? '__OTHER__' : (GEO_DATA[c] && GEO_DATA[c][0]) || '__OTHER__');
                         setCustomCity('');
                       }}
                       className={inputClass}
                     >
                       {Object.keys(GEO_DATA).map((country) => (
-                        <option key={country} value={country}>
-                          {country}
-                        </option>
+                        <option key={country} value={country}>{country}</option>
                       ))}
-                      <option value="__OTHER__">{t.otherCountry || 'Other (type manually)'}</option>
+                      <option value="__OTHER__">{t.otherCountry}</option>
                     </select>
                   </div>
 
@@ -1205,9 +1586,7 @@ export default function App() {
                     <label className="block text-xs font-bold text-[#1B4332] mb-1">{t.cityLabel}</label>
                     <select value={formCity} onChange={(e) => setFormCity(e.target.value)} className={inputClass}>
                       {citiesForCountry.map((city) => (
-                        <option key={city} value={city}>
-                          {city}
-                        </option>
+                        <option key={city} value={city}>{city}</option>
                       ))}
                       <option value="__OTHER__">{t.otherCity}</option>
                     </select>
@@ -1220,7 +1599,7 @@ export default function App() {
                     required
                     value={customCountry}
                     onChange={(e) => setCustomCountry(e.target.value)}
-                    placeholder={t.customCountryPlaceholder || 'Type your country...'}
+                    placeholder={t.customCountryPlaceholder}
                     className={inputClass}
                   />
                 )}
@@ -1236,24 +1615,19 @@ export default function App() {
                   />
                 )}
 
-                <div>
-                  <label className="block text-xs font-bold text-[#1B4332] mb-1">
-                    {t.postalCodeLabel || 'Postal / ZIP Code (optional)'}
-                  </label>
-                  <input
-                    type="text"
-                    value={formPostalCode}
-                    onChange={(e) => setFormPostalCode(e.target.value)}
-                    placeholder="e.g. 0150, SW1A 1AA, 10001..."
-                    className={inputClass}
-                  />
-                </div>
+                <input
+                  type="text"
+                  value={formPostalCode}
+                  onChange={(e) => setFormPostalCode(e.target.value)}
+                  placeholder="Postal / ZIP Code (optional)"
+                  className={inputClass}
+                />
 
                 <button
                   type="submit"
                   className="w-full py-3 rounded-xl bg-[#1B4332] hover:bg-[#2D6A4F] text-white font-bold text-sm transition"
                 >
-                  {t.publishBtn}
+                  {editingListingId ? t.saveChangesBtn : t.publishBtn}
                 </button>
               </form>
             </div>
@@ -1268,18 +1642,11 @@ export default function App() {
               <div className="flex items-center justify-between">
                 <h1 className="text-3xl font-extrabold text-[#1B4332]">{t.terms}</h1>
                 <button onClick={navigateToMarketplace} className="text-xs font-bold text-[#52796F] hover:text-[#1B4332]">
-                  {t.backToMarketplace || 'Back to Marketplace'}
+                  {t.backToMarketplace}
                 </button>
               </div>
-              <p className="text-xs text-[#52796F]">Last updated: December 2026 • Template draft — review with a legal advisor before enabling real payments.</p>
               <p className="text-sm text-[#1B4332]/85 leading-relaxed">
-                <strong>1. Intermediary Role:</strong> GOGOUSE operates strictly as an online intermediary marketplace connecting independent buyers, sellers, donors, and exchangers. GOGOUSE does not own, inspect, store, or guarantee the items listed by users.
-              </p>
-              <p className="text-sm text-[#1B4332]/85 leading-relaxed">
-                <strong>2. Limitation of Liability & Scams:</strong> To the extent permitted by applicable law, GOGOUSE assumes no liability for fraud, misrepresentation, defects, or losses arising from user-to-user transactions—especially cash exchanges or bank transfers made outside the platform.
-              </p>
-              <p className="text-sm text-[#1B4332]/85 leading-relaxed">
-                <strong>3. Platform Fee (3%) & Escrow:</strong> For online transactions processed through a licensed third-party escrow payment partner (such as Stripe Connect), GOGOUSE charges a 3% service fee to cover platform operating costs.
+                GOGOUSE operates as an online intermediary marketplace connecting independent buyers, sellers, donors, and exchangers.
               </p>
             </div>
           </div>
@@ -1292,12 +1659,11 @@ export default function App() {
               <div className="flex items-center justify-between">
                 <h1 className="text-3xl font-extrabold text-[#1B4332]">{t.privacy}</h1>
                 <button onClick={navigateToMarketplace} className="text-xs font-bold text-[#52796F] hover:text-[#1B4332]">
-                  {t.backToMarketplace || 'Back to Marketplace'}
+                  {t.backToMarketplace}
                 </button>
               </div>
-              <p className="text-xs text-[#52796F]">GDPR Notice (EU/EEA) • Last updated: December 2026</p>
               <p className="text-sm text-[#1B4332]/85 leading-relaxed">
-                GOGOUSE uses Supabase for authentication and cloud listing storage, plus browser localStorage for UI preferences and local fallback.
+                GOGOUSE uses Supabase for authentication and cloud listing storage, plus browser localStorage for UI preferences.
               </p>
             </div>
           </div>
@@ -1310,48 +1676,17 @@ export default function App() {
               <div className="flex items-center justify-between">
                 <h1 className="text-3xl font-extrabold text-[#1B4332]">{t.contact}</h1>
                 <button onClick={navigateToMarketplace} className="text-xs font-bold text-[#52796F] hover:text-[#1B4332]">
-                  {t.backToMarketplace || 'Back to Marketplace'}
+                  {t.backToMarketplace}
                 </button>
               </div>
-
-              <div className="p-4 rounded-2xl bg-[#F5F0E6]/70 border border-[#1B4332]/15 text-xs text-[#1B4332]/85 space-y-1.5">
-                <p className="font-bold text-sm flex items-center gap-1.5">
-                  <Info className="w-4 h-4" /> Legal Notice (Imprint)
-                </p>
-                <p><strong>Platform:</strong> GOGOUSE — gogouse.shop</p>
-              </div>
-
               <form onSubmit={handleContactSubmit} className="space-y-4">
                 <p className="text-sm font-bold text-[#1B4332] flex items-center gap-1.5">
                   <Mail className="w-4 h-4" /> Send us a message
                 </p>
-                <input
-                  type="text"
-                  value={contactName}
-                  onChange={(e) => setContactName(e.target.value)}
-                  placeholder="Your name"
-                  className={inputClass}
-                />
-                <input
-                  type="email"
-                  required
-                  value={contactEmail}
-                  onChange={(e) => setContactEmail(e.target.value)}
-                  placeholder="Your email address *"
-                  className={inputClass}
-                />
-                <textarea
-                  rows={4}
-                  required
-                  value={contactMsg}
-                  onChange={(e) => setContactMsg(e.target.value)}
-                  placeholder="How can we help? *"
-                  className={inputClass}
-                />
-                <button
-                  type="submit"
-                  className="px-6 py-2.5 rounded-xl bg-[#1B4332] hover:bg-[#2D6A4F] text-white text-sm font-bold transition"
-                >
+                <input type="text" value={contactName} onChange={(e) => setContactName(e.target.value)} placeholder="Your name" className={inputClass} />
+                <input type="email" required value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} placeholder="Your email address *" className={inputClass} />
+                <textarea rows={4} required value={contactMsg} onChange={(e) => setContactMsg(e.target.value)} placeholder="How can we help? *" className={inputClass} />
+                <button type="submit" className="px-6 py-2.5 rounded-xl bg-[#1B4332] hover:bg-[#2D6A4F] text-white text-sm font-bold transition">
                   Send Message
                 </button>
               </form>
@@ -1362,7 +1697,6 @@ export default function App() {
       default:
         return (
           <div>
-            {/* Hero Section */}
             <section className="bg-[#1B4332] text-[#F5F0E6] py-14 px-4">
               <div className="max-w-4xl mx-auto text-center space-y-5">
                 <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight">{t.heroTitle}</h1>
@@ -1390,7 +1724,6 @@ export default function App() {
               </div>
             </section>
 
-            {/* Category Cards with Icons */}
             <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-4">
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                 {CATEGORIES.map((c) => {
@@ -1398,21 +1731,14 @@ export default function App() {
                   return (
                     <button
                       key={c.id}
-                      onClick={() => {
-                        setActiveCategory(c.id);
-                        setActiveType('all');
-                      }}
+                      onClick={() => { setActiveCategory(c.id); setActiveType('all'); }}
                       className={`flex flex-col items-center justify-center gap-2 p-4 rounded-2xl border text-center transition shadow-sm ${
                         isActive
                           ? 'bg-[#1B4332] text-white border-[#1B4332]'
                           : 'bg-white text-[#1B4332] border-[#1B4332]/10 hover:border-[#2D6A4F]/40 hover:bg-[#F5F0E6]/60'
                       }`}
                     >
-                      <div
-                        className={`w-11 h-11 rounded-xl flex items-center justify-center ${
-                          isActive ? 'bg-white/15 text-white' : 'bg-[#F5F0E6] text-[#1B4332]'
-                        }`}
-                      >
+                      <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${isActive ? 'bg-white/15 text-white' : 'bg-[#F5F0E6] text-[#1B4332]'}`}>
                         {renderCategoryIcon(c.id, 'w-5 h-5')}
                       </div>
                       <span className="text-xs font-bold leading-tight">{t[c.key] || c.id}</span>
@@ -1427,11 +1753,7 @@ export default function App() {
                       : 'bg-white text-[#2D6A4F] border-[#2D6A4F]/25 hover:bg-[#F5F0E6]/60'
                   }`}
                 >
-                  <div
-                    className={`w-11 h-11 rounded-xl flex items-center justify-center ${
-                      activeType === 'free' ? 'bg-white/15 text-white' : 'bg-emerald-50 text-[#2D6A4F]'
-                    }`}
-                  >
+                  <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${activeType === 'free' ? 'bg-white/15 text-white' : 'bg-emerald-50 text-[#2D6A4F]'}`}>
                     <Gift className="w-5 h-5" />
                   </div>
                   <span className="text-xs font-bold leading-tight">{t.freeItems}</span>
@@ -1440,10 +1762,7 @@ export default function App() {
               {(activeCategory !== 'all' || activeType !== 'all') && (
                 <div className="mt-3 flex justify-end">
                   <button
-                    onClick={() => {
-                      setActiveCategory('all');
-                      setActiveType('all');
-                    }}
+                    onClick={() => { setActiveCategory('all'); setActiveType('all'); }}
                     className="text-xs font-bold text-[#52796F] hover:text-[#1B4332] underline"
                   >
                     {t.allCategories} ({listings.length})
@@ -1452,7 +1771,6 @@ export default function App() {
               )}
             </section>
 
-            {/* Listings Grid */}
             <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-16">
               {filteredListings.length === 0 ? (
                 <div className="bg-white rounded-3xl border border-[#1B4332]/10 p-12 text-center space-y-4">
@@ -1460,7 +1778,7 @@ export default function App() {
                     {t.noListingsYet} {currentSectionLabel}
                   </p>
                   <button
-                    onClick={() => setCurrentView('create')}
+                    onClick={() => { resetForm(); setCurrentView('create'); }}
                     className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#1B4332] hover:bg-[#2D6A4F] text-white text-sm font-bold"
                   >
                     <Plus className="w-4 h-4" /> {t.postFirstListing}
@@ -1468,107 +1786,7 @@ export default function App() {
                 </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {filteredListings.map((item) => {
-                    const isLiked = likedIds.includes(item.id);
-                    const isSaved = savedIds.includes(item.id);
-                    const { Icon: VisualIcon, bg, color } = renderListingVisual(item);
-                    return (
-                      <div
-                        key={item.id}
-                        className="bg-white rounded-3xl border border-[#1B4332]/10 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col"
-                      >
-                        <div
-                          onClick={() => setDetailItem(item)}
-                          className={`relative h-44 ${bg} flex flex-col items-center justify-center p-4 cursor-pointer overflow-hidden`}
-                        >
-                          {item.image ? (
-                            <img src={item.image} alt={item.title} className="absolute inset-0 w-full h-full object-cover" />
-                          ) : (
-                            <>
-                              <VisualIcon className={`w-12 h-12 ${color} mb-1.5`} />
-                              <span className="text-[11px] font-semibold text-[#52796F]">
-                                {translateCondition(item.condition)}
-                              </span>
-                            </>
-                          )}
-                          <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#1B4332] text-white flex items-center gap-1 shadow">
-                            {item.type === 'bid' ? (
-                              <>
-                                <Gavel className="w-3 h-3" /> €{item.currentBid || item.price}
-                              </>
-                            ) : item.type === 'free' ? (
-                              t.typeFree
-                            ) : item.type === 'exchange' ? (
-                              t.typeExchange
-                            ) : (
-                              `€${item.price}`
-                            )}
-                          </span>
-                          <div className="absolute top-3 right-3 flex gap-1.5" onClick={(e) => e.stopPropagation()}>
-                            <button
-                              onClick={() => setReportItem(item)}
-                              className="w-8 h-8 rounded-full bg-white/90 flex items-center justify-center text-[#52796F] hover:text-red-600 hover:bg-white shadow-sm"
-                              title={t.reportListing || 'Report listing'}
-                            >
-                              <Flag className="w-3.5 h-3.5" />
-                            </button>
-                            <button
-                              onClick={() => toggleSave(item.id)}
-                              className="w-8 h-8 rounded-full bg-white/90 flex items-center justify-center text-[#1B4332] hover:bg-white shadow-sm"
-                              title="Save"
-                            >
-                              <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-[#1B4332]' : ''}`} />
-                            </button>
-                            <button
-                              onClick={() => toggleLike(item.id)}
-                              className="w-8 h-8 rounded-full bg-white/90 flex items-center justify-center text-[#1B4332] hover:bg-white shadow-sm"
-                              title="Like"
-                            >
-                              <Heart className={`w-4 h-4 ${isLiked ? 'fill-red-500 text-red-500' : ''}`} />
-                            </button>
-                          </div>
-                        </div>
-
-                        <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
-                          <div onClick={() => setDetailItem(item)} className="cursor-pointer">
-                            <h3 className="font-bold text-base text-[#1B4332] line-clamp-1 hover:underline">{item.title}</h3>
-                            <p className="text-xs text-[#52796F] mt-1 line-clamp-2">{item.description}</p>
-                          </div>
-
-                          <div className="pt-3 border-t border-[#1B4332]/10 flex items-center justify-between text-xs text-[#52796F]">
-                            <span className="flex items-center gap-1">
-                              <MapPin className="w-3.5 h-3.5" /> {item.city}, {item.country}
-                            </span>
-                            {item.type === 'bid' && item.endsAt ? (
-                              <span className="font-semibold text-[#1B4332] flex items-center gap-1">
-                                <Clock className="w-3.5 h-3.5" /> {formatTimeRemaining(item.endsAt)}
-                              </span>
-                            ) : (
-                              <span className="font-semibold text-[#1B4332] flex items-center gap-1">
-                                <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" /> {item.likes + (isLiked ? 1 : 0)}
-                              </span>
-                            )}
-                          </div>
-
-                          {item.type === 'bid' ? (
-                            <button
-                              onClick={() => openBidForItem(item)}
-                              className="w-full py-2 rounded-xl bg-[#2D6A4F] hover:bg-[#1B4332] text-white text-xs font-bold transition flex items-center justify-center gap-1.5"
-                            >
-                              <Gavel className="w-3.5 h-3.5" /> {t.placeBid || 'Place Bid'} ({item.bidCount || 0})
-                            </button>
-                          ) : (
-                            <button
-                              onClick={() => openChatForItem(item)}
-                              className="w-full py-2 rounded-xl bg-[#F5F0E6] hover:bg-[#1B4332] text-[#1B4332] hover:text-white text-xs font-bold transition flex items-center justify-center gap-1.5"
-                            >
-                              <MessageCircle className="w-3.5 h-3.5" /> {t.messageSeller || 'Message / Offer'}
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
+                  {filteredListings.map(renderListingCard)}
                 </div>
               )}
             </section>
@@ -1601,15 +1819,13 @@ export default function App() {
                 className="bg-transparent text-xs font-bold text-[#1B4332] focus:outline-none cursor-pointer"
               >
                 {LANGUAGES.map((l) => (
-                  <option key={l.code} value={l.code}>
-                    {l.label}
-                  </option>
+                  <option key={l.code} value={l.code}>{l.label}</option>
                 ))}
               </select>
             </div>
 
             <button
-              onClick={() => setCurrentView('create')}
+              onClick={() => { resetForm(); setCurrentView('create'); }}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1B4332] hover:bg-[#2D6A4F] text-white text-xs font-bold transition"
             >
               <Plus className="w-4 h-4" />
@@ -1618,13 +1834,12 @@ export default function App() {
 
             {user ? (
               <button
-                onClick={handleSignOut}
-                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-[#1B4332]/20 text-xs font-bold hover:bg-[#F5F0E6]"
-                title="Sign out"
+                onClick={() => { setCurrentView('profile'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#1B4332]/20 text-xs font-bold hover:bg-[#F5F0E6]"
+                title={t.myAccount}
               >
                 <User className="w-4 h-4" />
                 <span className="hidden sm:inline">{user.name}</span>
-                <LogOut className="w-3.5 h-3.5 ml-1" />
               </button>
             ) : (
               <button
@@ -1638,8 +1853,57 @@ export default function App() {
         </div>
       </header>
 
-      {/* Main Content */}
       <main className="flex-1">{renderContent()}</main>
+
+      {/* Fullscreen Image Lightbox */}
+      {lightboxImage && (
+        <div
+          className="fixed inset-0 z-[60] bg-black/90 flex items-center justify-center p-4"
+          onClick={() => setLightboxImage(null)}
+        >
+          <button
+            onClick={() => setLightboxImage(null)}
+            className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center"
+            title="Close"
+          >
+            <X className="w-6 h-6" />
+          </button>
+          <img
+            src={lightboxImage.src}
+            alt={lightboxImage.title}
+            onClick={(e) => e.stopPropagation()}
+            className="max-w-full max-h-[90vh] object-contain rounded-2xl shadow-2xl"
+          />
+        </div>
+      )}
+
+      {/* Delete Account Confirmation Modal */}
+      {deleteAccountModal && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-sm w-full p-6 space-y-4 shadow-2xl">
+            <h3 className="text-lg font-extrabold text-red-700 flex items-center gap-2">
+              <AlertTriangle className="w-5 h-5" /> {t.deleteAccount}
+            </h3>
+            <p className="text-xs text-[#1B4332]/85 leading-relaxed">
+              This will delete your listings from Supabase and clear your local account data, then sign you out. Continue?
+            </p>
+            <div className="flex gap-2">
+              <button
+                onClick={() => setDeleteAccountModal(false)}
+                className="flex-1 py-2.5 rounded-xl border border-[#1B4332]/20 text-xs font-bold text-[#1B4332]"
+              >
+                {t.cancelBtn}
+              </button>
+              <button
+                onClick={handleDeleteAccount}
+                className="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold"
+              >
+                {t.deleteAccount}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Listing Detail Modal */}
       {detailItem && (
@@ -1657,7 +1921,15 @@ export default function App() {
               </button>
             </div>
             {detailItem.image && (
-              <img src={detailItem.image} alt={detailItem.title} className="w-full h-56 object-cover" />
+              <div
+                onClick={() => setLightboxImage({ src: detailItem.image, title: detailItem.title })}
+                className="relative bg-black/5 cursor-pointer"
+              >
+                <img src={detailItem.image} alt={detailItem.title} className="w-full max-h-80 object-contain" />
+                <span className="absolute bottom-2 right-2 px-2 py-1 rounded-lg bg-black/60 text-white text-[10px] font-bold flex items-center gap-1">
+                  <Maximize2 className="w-3 h-3" /> Tap to zoom
+                </span>
+              </div>
             )}
             <div className="p-5 space-y-3 text-xs text-[#1B4332]">
               <div className="flex flex-wrap gap-2">
@@ -1684,89 +1956,65 @@ export default function App() {
                 <span>{t.safetyNotice}</span>
               </div>
               <div className="flex gap-2 pt-1">
-                {detailItem.type === 'bid' ? (
+                {isOwner(detailItem) ? (
+                  <>
+                    <button
+                      onClick={() => startEditListing(detailItem)}
+                      className="flex-1 py-2.5 rounded-xl bg-[#1B4332] hover:bg-[#2D6A4F] text-white font-bold flex items-center justify-center gap-1.5"
+                    >
+                      <Pencil className="w-4 h-4" /> {t.edit}
+                    </button>
+                    <button
+                      onClick={() => handleDeleteListing(detailItem)}
+                      className="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold flex items-center justify-center gap-1.5"
+                    >
+                      <Trash2 className="w-4 h-4" /> {t.delete}
+                    </button>
+                  </>
+                ) : detailItem.type === 'bid' ? (
                   <button
-                    onClick={() => {
-                      const it = detailItem;
-                      setDetailItem(null);
-                      openBidForItem(it);
-                    }}
+                    onClick={() => { const it = detailItem; setDetailItem(null); openBidForItem(it); }}
                     className="flex-1 py-2.5 rounded-xl bg-[#2D6A4F] hover:bg-[#1B4332] text-white font-bold flex items-center justify-center gap-1.5"
                   >
-                    <Gavel className="w-4 h-4" /> {t.placeBid || 'Place Bid'}
+                    <Gavel className="w-4 h-4" /> {t.placeBid}
                   </button>
                 ) : (
                   <button
-                    onClick={() => {
-                      const it = detailItem;
-                      setDetailItem(null);
-                      openChatForItem(it);
-                    }}
+                    onClick={() => { const it = detailItem; setDetailItem(null); openChatForItem(it); }}
                     className="flex-1 py-2.5 rounded-xl bg-[#1B4332] hover:bg-[#2D6A4F] text-white font-bold flex items-center justify-center gap-1.5"
                   >
-                    <MessageCircle className="w-4 h-4" /> {t.messageSeller || 'Message / Offer'}
+                    <MessageCircle className="w-4 h-4" /> {t.messageSeller}
                   </button>
                 )}
-                <button
-                  onClick={() => {
-                    const it = detailItem;
-                    setDetailItem(null);
-                    setReportItem(it);
-                  }}
-                  className="px-4 py-2.5 rounded-xl border border-red-200 text-red-700 hover:bg-red-50 font-bold flex items-center gap-1"
-                >
-                  <Flag className="w-3.5 h-3.5" /> Report
-                </button>
               </div>
             </div>
           </div>
         </div>
       )}
 
-      {/* Report Listing Modal (EU DSA) */}
+      {/* Report Listing Modal */}
       {reportItem && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-extrabold text-[#1B4332] flex items-center gap-2">
-                <Flag className="w-4 h-4 text-red-600" /> {t.reportListing || 'Report Listing'}
+                <Flag className="w-4 h-4 text-red-600" /> {t.reportListing}
               </h2>
               <button onClick={() => setReportItem(null)}>
                 <X className="w-5 h-5 text-[#52796F]" />
               </button>
             </div>
-            <p className="text-xs text-[#52796F]">
-              Reporting: <strong>{reportItem.title}</strong>
-            </p>
+            <p className="text-xs text-[#52796F]">Reporting: <strong>{reportItem.title}</strong></p>
             <form onSubmit={handleReportSubmit} className="space-y-3">
-              <select
-                value={reportReason}
-                onChange={(e) => setReportReason(e.target.value)}
-                className={inputClass}
-              >
-                {REPORT_REASONS.map((r) => (
-                  <option key={r} value={r}>{r}</option>
-                ))}
+              <select value={reportReason} onChange={(e) => setReportReason(e.target.value)} className={inputClass}>
+                {REPORT_REASONS.map((r) => <option key={r} value={r}>{r}</option>)}
               </select>
-              <textarea
-                rows={3}
-                value={reportNote}
-                onChange={(e) => setReportNote(e.target.value)}
-                placeholder="Additional details (optional)..."
-                className={inputClass}
-              />
+              <textarea rows={3} value={reportNote} onChange={(e) => setReportNote(e.target.value)} placeholder="Additional details (optional)..." className={inputClass} />
               <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => setReportItem(null)}
-                  className="flex-1 py-2.5 rounded-xl border border-[#1B4332]/20 text-xs font-bold text-[#1B4332]"
-                >
+                <button type="button" onClick={() => setReportItem(null)} className="flex-1 py-2.5 rounded-xl border border-[#1B4332]/20 text-xs font-bold text-[#1B4332]">
                   {t.cancelBtn}
                 </button>
-                <button
-                  type="submit"
-                  className="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold"
-                >
+                <button type="submit" className="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold">
                   Submit Report
                 </button>
               </div>
@@ -1786,25 +2034,9 @@ export default function App() {
               </button>
             </div>
             <p className="text-xs text-[#52796F]">{t.authDemoNote}</p>
-            <input
-              type="text"
-              value={authName}
-              onChange={(e) => setAuthName(e.target.value)}
-              placeholder={t.namePlaceholder}
-              className={inputClass}
-            />
-            <input
-              type="email"
-              value={authEmail}
-              onChange={(e) => setAuthEmail(e.target.value)}
-              placeholder={t.emailPlaceholder}
-              className={inputClass}
-            />
-            <button
-              disabled={authLoading}
-              onClick={handleEmailLogin}
-              className="w-full py-2.5 rounded-xl bg-[#1B4332] hover:bg-[#2D6A4F] disabled:opacity-60 text-white text-sm font-bold"
-            >
+            <input type="text" value={authName} onChange={(e) => setAuthName(e.target.value)} placeholder={t.namePlaceholder} className={inputClass} />
+            <input type="email" value={authEmail} onChange={(e) => setAuthEmail(e.target.value)} placeholder={t.emailPlaceholder} className={inputClass} />
+            <button disabled={authLoading} onClick={handleEmailLogin} className="w-full py-2.5 rounded-xl bg-[#1B4332] hover:bg-[#2D6A4F] disabled:opacity-60 text-white text-sm font-bold">
               {authLoading ? 'Sending...' : t.continueWithEmail}
             </button>
             <div className="grid grid-cols-2 gap-2 pt-2">
@@ -1823,7 +2055,7 @@ export default function App() {
         </div>
       )}
 
-      {/* Buyer-Seller Chat & Make an Offer Modal */}
+      {/* Buyer-Seller Chat & Offer Modal */}
       {activeChatItem && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl flex flex-col">
@@ -1838,32 +2070,25 @@ export default function App() {
                 <X className="w-5 h-5" />
               </button>
             </div>
-
             <div className="p-4 space-y-2.5 h-56 overflow-y-auto bg-[#F5F0E6]/40">
               {(chatMessages[activeChatItem.id] || []).map((m) => (
                 <div
                   key={m.id}
                   className={`p-2.5 rounded-2xl text-xs leading-relaxed ${
-                    m.fromMe
-                      ? 'bg-[#1B4332] text-white ml-8'
-                      : 'bg-white text-[#1B4332] border border-[#1B4332]/10 mr-8'
+                    m.fromMe ? 'bg-[#1B4332] text-white ml-8' : 'bg-white text-[#1B4332] border border-[#1B4332]/10 mr-8'
                   } ${m.isOffer ? 'font-extrabold border border-amber-300/60' : ''}`}
                 >
                   {m.text}
                 </div>
               ))}
             </div>
-
             {activeChatItem.type === 'sale' && (
               <div className="px-4 py-3 border-t border-[#1B4332]/10 bg-[#F5F0E6]/60 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-[#1B4332]">{t.makeOffer || 'Make an Offer'}</span>
+                  <span className="text-[11px] font-bold text-[#1B4332]">{t.makeOffer}</span>
                   <div className="flex gap-1.5">
                     {[10, 20, 30].map((pct) => {
-                      const discounted = Math.max(
-                        Math.ceil(activeChatItem.price * 0.5),
-                        Math.round(activeChatItem.price * (1 - pct / 100))
-                      );
+                      const discounted = Math.max(Math.ceil(activeChatItem.price * 0.5), Math.round(activeChatItem.price * (1 - pct / 100)));
                       return (
                         <button
                           key={pct}
@@ -1882,37 +2107,26 @@ export default function App() {
                     type="number"
                     min={Math.ceil(activeChatItem.price * 0.5)}
                     value={offerPrice}
-                    onChange={(e) => {
-                      setOfferPrice(e.target.value);
-                      setOfferError('');
-                    }}
+                    onChange={(e) => { setOfferPrice(e.target.value); setOfferError(''); }}
                     placeholder={`Min €${Math.ceil(activeChatItem.price * 0.5)}`}
                     className="flex-1 px-3 py-1.5 rounded-xl bg-white text-[#1B4332] border border-[#1B4332]/20 text-xs focus:outline-none"
                   />
-                  <button
-                    type="button"
-                    onClick={() => handleSendOffer()}
-                    className="px-3 py-1.5 rounded-xl bg-[#2D6A4F] hover:bg-[#1B4332] text-white text-xs font-bold"
-                  >
-                    {t.sendOffer || 'Send Offer'}
+                  <button type="button" onClick={() => handleSendOffer()} className="px-3 py-1.5 rounded-xl bg-[#2D6A4F] hover:bg-[#1B4332] text-white text-xs font-bold">
+                    {t.sendOffer}
                   </button>
                 </div>
                 {offerError && <p className="text-[10px] font-bold text-red-600">{offerError}</p>}
               </div>
             )}
-
             <form onSubmit={handleSendChat} className="p-3 border-t border-[#1B4332]/10 flex gap-2 bg-white">
               <input
                 type="text"
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
-                placeholder={t.writeMessage || 'Write a message to the seller...'}
+                placeholder={t.writeMessage}
                 className="flex-1 px-3 py-2 rounded-xl bg-white text-[#1B4332] border border-[#1B4332]/20 text-xs focus:outline-none"
               />
-              <button
-                type="submit"
-                className="px-3 py-2 rounded-xl bg-[#1B4332] hover:bg-[#2D6A4F] text-white text-xs font-bold flex items-center gap-1"
-              >
+              <button type="submit" className="px-3 py-2 rounded-xl bg-[#1B4332] hover:bg-[#2D6A4F] text-white text-xs font-bold flex items-center gap-1">
                 <Send className="w-3.5 h-3.5" />
               </button>
             </form>
@@ -1920,31 +2134,23 @@ export default function App() {
         </div>
       )}
 
-      {/* Auction Duration Confirmation Modal */}
+      {/* Auction Confirmation Modal */}
       {pendingAuctionConfirm && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-sm w-full p-6 space-y-4 shadow-2xl">
             <div className="flex items-center gap-2 text-[#1B4332]">
               <Gavel className="w-5 h-5" />
-              <h3 className="text-lg font-extrabold">{t.confirmAuctionTitle || 'Confirm Auction Settings'}</h3>
+              <h3 className="text-lg font-extrabold">{t.confirmAuctionTitle}</h3>
             </div>
             <p className="text-xs text-[#1B4332]/85 leading-relaxed">
-              Are you sure you want to list <strong>{pendingAuctionConfirm.title}</strong> as an auction starting at{' '}
-              <strong>€{pendingAuctionConfirm.price}</strong> for a duration of{' '}
-              <strong>{pendingAuctionConfirm.durationLabel}</strong>?
+              List <strong>{pendingAuctionConfirm.title}</strong> as an auction starting at <strong>€{pendingAuctionConfirm.price}</strong> for <strong>{pendingAuctionConfirm.durationLabel}</strong>?
             </p>
             <div className="flex gap-2">
-              <button
-                onClick={() => setPendingAuctionConfirm(null)}
-                className="flex-1 py-2.5 rounded-xl border border-[#1B4332]/20 text-xs font-bold text-[#1B4332] hover:bg-[#F5F0E6]"
-              >
+              <button onClick={() => setPendingAuctionConfirm(null)} className="flex-1 py-2.5 rounded-xl border border-[#1B4332]/20 text-xs font-bold text-[#1B4332]">
                 {t.cancelBtn}
               </button>
-              <button
-                onClick={() => finalizePublish(pendingAuctionConfirm)}
-                className="flex-1 py-2.5 rounded-xl bg-[#1B4332] hover:bg-[#2D6A4F] text-white text-xs font-bold"
-              >
-                {t.confirmAuctionBtn || 'Yes, Publish Auction'}
+              <button onClick={() => finalizePublish(pendingAuctionConfirm)} className="flex-1 py-2.5 rounded-xl bg-[#1B4332] hover:bg-[#2D6A4F] text-white text-xs font-bold">
+                {t.confirmAuctionBtn}
               </button>
             </div>
           </div>
@@ -1968,44 +2174,26 @@ export default function App() {
             </div>
             <form onSubmit={handlePlaceBid} className="p-5 space-y-4">
               <div className="p-3 rounded-2xl bg-[#F5F0E6] flex items-center justify-between text-xs">
-                <span className="font-bold text-[#52796F]">{t.currentBidLabel || 'Current Bid'}</span>
-                <div className="text-right">
-                  <span className="text-lg font-extrabold text-[#1B4332]">
-                    €{activeBidItem.currentBid || activeBidItem.price}
-                  </span>
-                  {activeBidItem.highestBidder && (
-                    <p className="text-[10px] text-[#52796F]">Top bidder: {activeBidItem.highestBidder}</p>
-                  )}
-                </div>
+                <span className="font-bold text-[#52796F]">{t.currentBidLabel}</span>
+                <span className="text-lg font-extrabold text-[#1B4332]">€{activeBidItem.currentBid || activeBidItem.price}</span>
               </div>
-              <div>
-                <input
-                  type="number"
-                  min={(activeBidItem.currentBid || activeBidItem.price) + 1}
-                  value={bidAmount}
-                  onChange={(e) => {
-                    setBidAmount(e.target.value);
-                    setBidError('');
-                  }}
-                  className={inputClass}
-                />
-                {bidError && <p className="text-[11px] font-bold text-red-600 mt-1">{bidError}</p>}
-              </div>
-              <p className="text-[11px] text-[#52796F] leading-relaxed">
-                By placing a bid, you agree that it is a binding offer to buy if you win the auction.
-              </p>
-              <button
-                type="submit"
-                className="w-full py-2.5 rounded-xl bg-[#2D6A4F] hover:bg-[#1B4332] text-white text-sm font-bold flex items-center justify-center gap-1.5"
-              >
-                <Gavel className="w-4 h-4" /> {t.placeBid || 'Place Bid'}
+              <input
+                type="number"
+                min={(activeBidItem.currentBid || activeBidItem.price) + 1}
+                value={bidAmount}
+                onChange={(e) => { setBidAmount(e.target.value); setBidError(''); }}
+                className={inputClass}
+              />
+              {bidError && <p className="text-[11px] font-bold text-red-600">{bidError}</p>}
+              <button type="submit" className="w-full py-2.5 rounded-xl bg-[#2D6A4F] hover:bg-[#1B4332] text-white text-sm font-bold flex items-center justify-center gap-1.5">
+                <Gavel className="w-4 h-4" /> {t.placeBid}
               </button>
             </form>
           </div>
         </div>
       )}
 
-      {/* AI Support Floating Widget */}
+      {/* AI Support Widget */}
       <div className="fixed bottom-4 right-4 z-40">
         {supportOpen ? (
           <div className="w-80 bg-white rounded-3xl border border-[#1B4332]/20 shadow-2xl overflow-hidden flex flex-col">
@@ -2019,47 +2207,31 @@ export default function App() {
             </div>
             <div className="p-3 space-y-2 h-60 overflow-y-auto bg-[#F5F0E6]/40">
               {supportMessages.map((m) => (
-                <div
-                  key={m.id}
-                  className={`p-2.5 rounded-2xl text-xs leading-relaxed ${
-                    m.fromBot ? 'bg-white text-[#1B4332] border border-[#1B4332]/10' : 'bg-[#1B4332] text-white ml-6'
-                  }`}
-                >
+                <div key={m.id} className={`p-2.5 rounded-2xl text-xs leading-relaxed ${m.fromBot ? 'bg-white text-[#1B4332] border border-[#1B4332]/10' : 'bg-[#1B4332] text-white ml-6'}`}>
                   {m.text}
                 </div>
               ))}
             </div>
             <form onSubmit={handleSupportSend} className="p-2 border-t border-[#1B4332]/10 flex gap-2 bg-white">
-              <input
-                type="text"
-                value={supportInput}
-                onChange={(e) => setSupportInput(e.target.value)}
-                placeholder={t.askPlaceholder}
-                className="flex-1 px-3 py-2 rounded-xl bg-white text-[#1B4332] border border-[#1B4332]/20 text-xs focus:outline-none"
-              />
+              <input type="text" value={supportInput} onChange={(e) => setSupportInput(e.target.value)} placeholder={t.askPlaceholder} className="flex-1 px-3 py-2 rounded-xl bg-white text-[#1B4332] border border-[#1B4332]/20 text-xs focus:outline-none" />
               <button type="submit" className="p-2 rounded-xl bg-[#1B4332] text-white">
                 <Send className="w-4 h-4" />
               </button>
             </form>
           </div>
         ) : (
-          <button
-            onClick={() => setSupportOpen(true)}
-            className="flex items-center gap-2 px-4 py-3 rounded-full bg-[#1B4332] hover:bg-[#2D6A4F] text-white text-xs font-bold shadow-xl"
-          >
+          <button onClick={() => setSupportOpen(true)} className="flex items-center gap-2 px-4 py-3 rounded-full bg-[#1B4332] hover:bg-[#2D6A4F] text-white text-xs font-bold shadow-xl">
             <MessageCircle className="w-4 h-4" /> {t.aiSupport}
           </button>
         )}
       </div>
 
-      {/* Toast Notification */}
       {toast && (
         <div className="fixed top-20 right-4 z-50 bg-[#1B4332] text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-1.5">
           <CheckCircle2 className="w-4 h-4" /> {toast}
         </div>
       )}
 
-      {/* Cookie Consent Banner (GDPR) */}
       {!cookieConsent && (
         <div className="fixed bottom-4 left-4 right-4 sm:right-auto sm:max-w-md z-50 bg-white border border-[#1B4332]/20 rounded-2xl shadow-2xl p-4 space-y-3">
           <div className="flex items-start gap-2.5">
@@ -2072,23 +2244,16 @@ export default function App() {
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <button
-              onClick={() => handleCookieChoice('accepted')}
-              className="flex-1 py-2 rounded-xl bg-[#1B4332] hover:bg-[#2D6A4F] text-white text-xs font-bold"
-            >
+            <button onClick={() => handleCookieChoice('accepted')} className="flex-1 py-2 rounded-xl bg-[#1B4332] hover:bg-[#2D6A4F] text-white text-xs font-bold">
               {t.acceptAll}
             </button>
-            <button
-              onClick={() => handleCookieChoice('essential')}
-              className="flex-1 py-2 rounded-xl border border-[#1B4332]/20 hover:bg-[#F5F0E6] text-[#1B4332] text-xs font-bold"
-            >
+            <button onClick={() => handleCookieChoice('essential')} className="flex-1 py-2 rounded-xl border border-[#1B4332]/20 hover:bg-[#F5F0E6] text-[#1B4332] text-xs font-bold">
               {t.essentialOnly}
             </button>
           </div>
         </div>
       )}
 
-      {/* Footer */}
       <footer className="bg-[#1B4332] text-[#F5F0E6] mt-auto">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-1 md:grid-cols-3 gap-8 text-xs">
           <div>
