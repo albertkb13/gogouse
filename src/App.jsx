@@ -2966,11 +2966,15 @@ export default function App() {
             <input type="text" value={authName} onChange={(e) => setAuthName(e.target.value)} placeholder={t.namePlaceholder} className={inputClass} />
             <input type="email" value={authEmail} onChange={(e) => setAuthEmail(e.target.value)} placeholder={t.emailPlaceholder} className={inputClass} />
             <button disabled={authLoading} onClick={handleEmailLogin} className="w-full py-2.5 rounded-xl bg-[#1B4332] text-white text-sm font-bold">{t.continueWithEmail}</button>
-            <div className="grid grid-cols-2 gap-2">
-              {['Google', 'Facebook'].map((prov) => <button key={prov} onClick={() => handleOAuthLogin(prov)} className="py-2 rounded-xl border text-xs font-bold">{prov}</button>)}
+            <button
+  type="button"
+  onClick={() => handleOAuthLogin('Google')}
+  className="w-full py-2.5 rounded-xl border text-xs font-bold"
+>
+  Google
+</button>
             </div>
-          </div>
-        </div>
+              </div>
       )}
 
       {activeChatItem && (
