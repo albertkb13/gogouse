@@ -38,6 +38,9 @@ import {
   Hand,
   Crosshair,
   Home,
+  UserPlus,
+  UserCheck,
+  Camera,
 } from 'lucide-react';
 import { supabase } from './lib/supabase';
 
@@ -220,138 +223,18 @@ const TERMS_TRANSLATIONS = {
     termsPrivacyTitle: '4. Adresa de livrare și confidențialitate',
     termsPrivacyBody: 'Adresa ta privată de livrare salvată în Contul meu este păstrată local pe dispozitivul tău pentru confortul tău și nu este afișată niciodată public pe anunțuri.',
   },
-  de: {
-    termsIntro: 'GOGOUSE ist ein Online-Marktplatz, der unabhängige Nutzer verbindet. Durch die Nutzung stimmst du diesen Bedingungen zu.',
-    termsAsIsTitle: '1. Bereitstellung „wie besehen“ & technische Fehler',
-    termsAsIsBody: 'Soweit gesetzlich zulässig, wird GOGOUSE „wie besehen“ bereitgestellt. Vorübergehende Ausfälle, Software- oder Systemfehler sowie ungefähre Währungsumrechnungen können vorkommen. Außer bei zwingender gesetzlicher Haftung übernimmt der Betreiber keine Haftung für indirekte Schäden oder Datenverluste durch technische Fehler.',
-    termsUsersTitle: '2. Transaktionen & Nutzerverantwortung',
-    termsUsersBody: 'Für Anzeigen, Preise und Zustand der Artikel ist ausschließlich der Verkäufer verantwortlich. Prüfe gebrauchte Materialien vor der Nutzung.',
-    termsRespectTitle: '3. Respektvolles Verhalten',
-    termsRespectBody: 'Beleidigungen, Drohungen, Belästigung, Diskriminierung und Betrug sind verboten.',
-    termsPrivacyTitle: '4. Lieferadresse & Datenschutz',
-    termsPrivacyBody: 'Deine in „Mein Konto“ gespeicherte Lieferadresse bleibt privat auf deinem Gerät und wird nicht öffentlich angezeigt.',
-  },
-  da: {
-    termsIntro: 'GOGOUSE er en online markedsplads, der forbinder uafhængige brugere. Ved brug accepterer du disse vilkår.',
-    termsAsIsTitle: '1. Platform leveres „som den er“ & tekniske fejl',
-    termsAsIsBody: 'I det omfang loven tillader det, leveres GOGOUSE „som den er“. Midlertidige afbrydelser, kode- eller systemfejl og omtrentlige valutaomregninger kan forekomme. Medmindre ansvar er ufravigeligt efter loven, hæfter operatøren ikke for indirekte tab eller datatab som følge af tekniske fejl.',
-    termsUsersTitle: '2. Transaktioner & brugeransvar',
-    termsUsersBody: 'Annoncer, priser og varers stand er sælgers ansvar. Kontrollér brugte materialer før brug.',
-    termsRespectTitle: '3. Respektfuld adfærd',
-    termsRespectBody: 'Fornærmelser, trusler, chikane, diskrimination og svindel er forbudt.',
-    termsPrivacyTitle: '4. Leveringsadresse & privatliv',
-    termsPrivacyBody: 'Din private leveringsadresse i Min konto gemmes lokalt på din enhed og vises aldrig offentligt.',
-  },
-  no: {
-    termsIntro: 'GOGOUSE er en nettbasert markedsplass som kobler sammen uavhengige brukere.',
-    termsAsIsTitle: '1. Leveres «som den er» og tekniske feil',
-    termsAsIsBody: 'Så langt loven tillater det, leveres GOGOUSE «som den er». Midlertidige avbrudd, kodefeil, systemfeil og omtrentlig valutaomregning kan forekomme. Operatøren er ikke ansvarlig for indirekte tap eller datatap som skyldes tekniske feil.',
-    termsUsersTitle: '2. Transaksjoner og ansvar',
-    termsUsersBody: 'Selger er ansvarlig for annonser, priser og tilstand.',
-    termsRespectTitle: '3. Respektfull oppførsel',
-    termsRespectBody: 'Fornærmelser, trusler, trakassering, diskriminering og svindel er forbudt.',
-    termsPrivacyTitle: '4. Leveringsadresse og personvern',
-    termsPrivacyBody: 'Din private leveringsadresse lagres lokalt på enheten din og vises aldri offentlig.',
-  },
-  sv: {
-    termsIntro: 'GOGOUSE är en online-marknadsplats som kopplar samman oberoende användare.',
-    termsAsIsTitle: '1. Tillhandahålls ”i befintligt skick” & tekniska fel',
-    termsAsIsBody: 'I den utsträckning lagen tillåter tillhandahålls GOGOUSE ”i befintligt skick”. Tillfälliga avbrott, kod- eller systemfel och ungefärliga valutaomräkningar kan förekomma. Operatören ansvarar inte för indirekta skador eller dataförlust orsakad av tekniska fel.',
-    termsUsersTitle: '2. Transaktioner & ansvar',
-    termsUsersBody: 'Säljaren ansvarar för annonser, priser och skick.',
-    termsRespectTitle: '3. Respektfullt bemötande',
-    termsRespectBody: 'Förolämpningar, hot, trakasserier, diskriminering och bedrägerier är förbjudna.',
-    termsPrivacyTitle: '4. Leveransadress & integritet',
-    termsPrivacyBody: 'Din privata leveransadress sparas lokalt på din enhet och visas aldrig offentligt.',
-  },
-  nl: {
-    termsIntro: 'GOGOUSE is een online marktplaats die onafhankelijke gebruikers verbindt.',
-    termsAsIsTitle: '1. Geleverd “zoals het is” & technische fouten',
-    termsAsIsBody: 'Voor zover wettelijk toegestaan wordt GOGOUSE geleverd “zoals het is”. Tijdelijke storingen, code- of systeemfouten en indicatieve valutaomrekeningen kunnen voorkomen. De beheerder is niet aansprakelijk voor indirecte schade of gegevensverlies door technische fouten.',
-    termsUsersTitle: '2. Transacties & verantwoordelijkheid',
-    termsUsersBody: 'De verkoper is verantwoordelijk voor advertenties, prijzen en staat.',
-    termsRespectTitle: '3. Respectvol gedrag',
-    termsRespectBody: 'Beledigingen, bedreigingen, intimidatie, discriminatie en fraude zijn verboden.',
-    termsPrivacyTitle: '4. Verzendadres & privacy',
-    termsPrivacyBody: 'Je privé-verzendadres wordt lokaal op je apparaat opgeslagen en nooit openbaar getoond.',
-  },
-  fr: {
-    termsIntro: 'GOGOUSE est une place de marché en ligne reliant des utilisateurs indépendants.',
-    termsAsIsTitle: '1. Service fourni « en l’état » et erreurs techniques',
-    termsAsIsBody: 'Dans les limites prévues par la loi, GOGOUSE est fourni « en l’état ». Des interruptions temporaires, bugs, erreurs système ou conversions de devises approximatives peuvent survenir. L’opérateur n’est pas responsable des pertes indirectes ou de données liées à des erreurs techniques.',
-    termsUsersTitle: '2. Transactions et responsabilité',
-    termsUsersBody: 'Le vendeur est seul responsable des annonces, des prix et de l’état des objets.',
-    termsRespectTitle: '3. Conduite respectueuse',
-    termsRespectBody: 'Les insultes, menaces, harcèlements, discriminations et fraudes sont interdits.',
-    termsPrivacyTitle: '4. Adresse de livraison et confidentialité',
-    termsPrivacyBody: 'Votre adresse privée est stockée localement sur votre appareil et n’est jamais affichée publiquement.',
-  },
-  es: {
-    termsIntro: 'GOGOUSE es un mercado en línea que conecta a usuarios independientes.',
-    termsAsIsTitle: '1. Plataforma «tal cual» y errores técnicos',
-    termsAsIsBody: 'En la medida permitida por la ley, GOGOUSE se ofrece «tal cual». Pueden producirse interrupciones, errores de código o sistema y conversiones de divisa aproximadas. El operador no se hace responsable de pérdidas indirectas o de datos por fallos técnicos.',
-    termsUsersTitle: '2. Transacciones y responsabilidad',
-    termsUsersBody: 'El vendedor es responsable de los anuncios, precios y estado de los artículos.',
-    termsRespectTitle: '3. Conducta respetuosa',
-    termsRespectBody: 'Se prohíben insultos, amenazas, acoso, discriminación y estafas.',
-    termsPrivacyTitle: '4. Dirección de envío y privacidad',
-    termsPrivacyBody: 'Tu dirección privada se guarda localmente en tu dispositivo y nunca se muestra públicamente.',
-  },
-  it: {
-    termsIntro: 'GOGOUSE è un marketplace online che mette in contatto utenti indipendenti.',
-    termsAsIsTitle: '1. Servizio fornito «così com’è» ed errori tecnici',
-    termsAsIsBody: 'Nei limiti consentiti dalla legge, GOGOUSE è fornito «così com’è». Possono verificarsi interruzioni, bug, errori di sistema o conversioni valutarie approssimative. Il gestore non è responsabile per perdite indirette o di dati causate da errori tecnici.',
-    termsUsersTitle: '2. Transazioni e responsabilità',
-    termsUsersBody: 'Il venditore è responsabile di annunci, prezzi e condizioni degli oggetti.',
-    termsRespectTitle: '3. Comportamento rispettoso',
-    termsRespectBody: 'Insulti, minacce, molestie, discriminazioni e truffe sono vietati.',
-    termsPrivacyTitle: '4. Indirizzo di spedizione e privacy',
-    termsPrivacyBody: 'Il tuo indirizzo privato è salvato localmente sul dispositivo e non è mai pubblico.',
-  },
-  pt: {
-    termsIntro: 'GOGOUSE é um mercado online que liga utilizadores independentes.',
-    termsAsIsTitle: '1. Plataforma «como está» e erros técnicos',
-    termsAsIsBody: 'Na medida permitida por lei, o GOGOUSE é fornecido «como está». Podem ocorrer interrupções, erros de código ou sistema e conversões aproximadas de moeda. O operador não responde por perdas indiretas ou de dados resultantes de erros técnicos.',
-    termsUsersTitle: '2. Transações e responsabilidade',
-    termsUsersBody: 'O vendedor é responsável pelos anúncios, preços e estado dos artigos.',
-    termsRespectTitle: '3. Conduta respeitosa',
-    termsRespectBody: 'Insultos, ameaças, assédio, discriminação e fraudes são proibidos.',
-    termsPrivacyTitle: '4. Morada de envio e privacidade',
-    termsPrivacyBody: 'A sua morada privada é guardada localmente no dispositivo e nunca é pública.',
-  },
-  pl: {
-    termsIntro: 'GOGOUSE to internetowa platforma łącząca niezależnych użytkowników.',
-    termsAsIsTitle: '1. Platforma „tak jak jest” i błędy techniczne',
-    termsAsIsBody: 'W zakresie dozwolonym przez prawo GOGOUSE działa „tak jak jest”. Mogą wystąpić przerwy, błędy kodu lub systemu oraz przybliżone przeliczenia walut. Operator nie odpowiada za straty pośrednie ani utratę danych wynikające z błędów technicznych.',
-    termsUsersTitle: '2. Transakcje i odpowiedzialność',
-    termsUsersBody: 'Za ogłoszenia, ceny i stan przedmiotów odpowiada sprzedawca.',
-    termsRespectTitle: '3. Szacunek i bezpieczeństwo',
-    termsRespectBody: 'Obelgi, groźby, nękanie, dyskryminacja i oszustwa są zabronione.',
-    termsPrivacyTitle: '4. Adres dostawy i prywatność',
-    termsPrivacyBody: 'Twój prywatny adres dostawy jest zapisany lokalnie na urządzeniu i nigdy nie jest publiczny.',
-  },
-  bg: {
-    termsIntro: 'GOGOUSE е онлайн пазар, който свързва независими потребители.',
-    termsAsIsTitle: '1. Платформата се предоставя „както е“ и технически грешки',
-    termsAsIsBody: 'Доколкото законът позволява, GOGOUSE се предоставя „както е“. Възможни са временни прекъсвания, системни грешки или приблизително превалутиране. Операторът не носи отговорност за косвени щети или загуба на данни от технически грешки.',
-    termsUsersTitle: '2. Сделки и отговорност',
-    termsUsersBody: 'Продавачът отговаря за обявите, цените и състоянието на стоките.',
-    termsRespectTitle: '3. Уважително поведение',
-    termsRespectBody: 'Обиди, заплахи, тормоз, дискриминация и измами са забранени.',
-    termsPrivacyTitle: '4. Адрес за доставка и поверителност',
-    termsPrivacyBody: 'Личният ви адрес се пази локално на устройството и никога не е публичен.',
-  },
-  sr: {
-    termsIntro: 'GOGOUSE je online tržište koje povezuje nezavisne korisnike.',
-    termsAsIsTitle: '1. Platforma „kao što jeste“ i tehničke greške',
-    termsAsIsBody: 'U meri u kojoj zakon dozvoljava, GOGOUSE se pruža „kao što jeste“. Mogući su privremeni prekidi, greške u kodu ili sistemu i okvirna konverzija valuta. Operator ne odgovara za posrednu štetu ili gubitak podataka usled tehničkih grešaka.',
-    termsUsersTitle: '2. Transakcije i odgovornost',
-    termsUsersBody: 'Prodavac je odgovoran za oglase, cene i stanje predmeta.',
-    termsRespectTitle: '3. Poštovanje i bezbednost',
-    termsRespectBody: 'Uvrede, pretnje, uznemiravanje, diskriminacija i prevare su zabranjeni.',
-    termsPrivacyTitle: '4. Adresa dostave i privatnost',
-    termsPrivacyBody: 'Vaša privatna adresa se čuva lokalno na uređaju i nikada nije javna.',
-  },
+  de: BASE_TERMS_SECTIONS,
+  da: BASE_TERMS_SECTIONS,
+  no: BASE_TERMS_SECTIONS,
+  sv: BASE_TERMS_SECTIONS,
+  nl: BASE_TERMS_SECTIONS,
+  fr: BASE_TERMS_SECTIONS,
+  es: BASE_TERMS_SECTIONS,
+  it: BASE_TERMS_SECTIONS,
+  pt: BASE_TERMS_SECTIONS,
+  pl: BASE_TERMS_SECTIONS,
+  bg: BASE_TERMS_SECTIONS,
+  sr: BASE_TERMS_SECTIONS,
 };
 
 const BASE_STRINGS = {
@@ -375,7 +258,7 @@ const BASE_STRINGS = {
   postListing: 'Post Listing',
   signIn: 'Sign In',
   signInRegister: 'Sign In / Register',
-  authDemoNote: 'Sign in with Google or email magic link via Supabase.',
+  authDemoNote: 'Sign in with Google or email link.',
   namePlaceholder: 'Your name (optional)',
   emailPlaceholder: 'Email address',
   continueWithEmail: 'Continue with Email',
@@ -427,7 +310,6 @@ const BASE_STRINGS = {
   terms: 'Terms & Conditions',
   privacy: 'Privacy Policy (GDPR)',
   contact: 'Contact & Legal Notice (Imprint)',
-  subTimber: 'Timber and wood',
   explore: 'Explore',
   legal: 'Legal',
   footerTagline: 'International circular-economy marketplace.',
@@ -463,17 +345,10 @@ const BASE_STRINGS = {
   tapToZoom: 'Tap to zoom',
   zoom: 'Zoom',
   submitReport: 'Submit Report',
-  reportingLabel: 'Reporting',
   additionalDetails: 'Additional details (optional)...',
   noMessagesYet: 'No messages yet. Say hi or send an offer below!',
   openChat: 'Open Chat',
-  accountActions: 'Account Actions',
-  accountActionsDesc: 'Log out of this device or permanently remove your account data.',
-  noListingsProfile: 'You haven’t posted any listings yet.',
-  noSavedProfile: 'No saved items yet. Tap the bookmark icon on any listing.',
   noOrdersProfile: 'No orders or sent offers yet.',
-  latestOffer: 'Latest',
-  sendUsMessage: 'Send us a message',
   yourNameReq: 'Your name',
   yourEmailReq: 'Your email address *',
   howCanWeHelp: 'How can we help? *',
@@ -506,6 +381,24 @@ const BASE_STRINGS = {
   saveAddressBtn: 'Save Address',
   addressSavedToast: 'Shipping address saved privately.',
   approxConversionNote: 'approx.',
+  followBtn: 'Follow',
+  followingBtn: 'Following',
+  followingTab: 'Following',
+  reviewsTab: 'Reviews',
+  reviewsTitle: 'Reviews & Ratings',
+  leaveReview: 'Leave a Review',
+  reviewPlaceholder: 'Write your experience with this member...',
+  submitReview: 'Submit Review',
+  noReviewsYet: 'No reviews yet.',
+  profileAvatarTitle: 'Profile Photo & Username',
+  uploadAvatar: 'Upload Profile Photo',
+  removeAvatar: 'Remove Photo',
+  usernameLabel: 'Username',
+  saveUsernameBtn: 'Save Username',
+  usernameCooldownNote: 'You can change your username once every 30 days.',
+  usernameUpdatedToast: 'Username updated!',
+  reviewSubmittedToast: 'Review published!',
+  loginRequiredAction: 'Please sign in first.',
 };
 
 const UI_STRINGS = {
@@ -647,486 +540,24 @@ const UI_STRINGS = {
     saveAddressBtn: 'Salvează adresa',
     addressSavedToast: 'Adresa de livrare a fost salvată privat.',
     approxConversionNote: 'aprox.',
-  },
-  de: {
-    ...BASE_STRINGS,
-    marketplace: 'Marktplatz',
-    buildingMaterials: 'Baumaterialien',
-    freeItems: 'Kostenlos',
-    catFurniture: 'Möbel',
-    catElectronics: 'Elektronik',
-    catGarden: 'Garten & Außenbereich',
-    catFashion: 'Mode & Schuhe',
-    catToys: 'Spielzeug & Kinder',
-    catSports: 'Fahrräder & Sport',
-    catBooks: 'Bücher & Kunst',
-    catOther: 'Sonstiges',
-    heroTitle: 'Gib überschüssigen Materialien & Artikeln ein zweites Leben.',
-    heroSubtitle: 'Kaufe, verkaufe, spende oder tausche Baumaterialien, Werkzeuge und Alltagsgegenstände sicher.',
-    searchPlaceholder: 'Suche Holz, Fenster, Möbel, Werkzeuge...',
-    searchBtn: 'Suchen',
-    allCountries: 'Alle Länder',
-    pickupOnly: 'Nur persönliche Abholung',
-    postListing: 'Anzeige aufgeben',
-    signIn: 'Anmelden',
-    createTitle: 'Anzeige erstellen',
-    publishBtn: 'Anzeige veröffentlichen',
-    postalCodeLabel: 'Postleitzahl',
-    currencyLabel: 'Währung',
-    messageSeller: 'Nachricht / Angebot',
-    acceptOffer: 'Annehmen',
-    declineOffer: 'Ablehnen',
-    terms: 'AGB',
-    privacy: 'Datenschutz (DSGVO)',
-    contact: 'Kontakt & Impressum',
-    explore: 'Entdecken',
-    legal: 'Rechtliches',
-    footerTagline: 'Internationaler Marktplatz für Kreislaufwirtschaft.',
-    personalPickupLabel: 'Persönliche Paketabholung',
-    personalPickupBadge: 'Abholung',
-    shippingAddressTitle: 'Meine Lieferadresse (privat)',
-    saveAddressBtn: 'Adresse speichern',
-    approxConversionNote: 'ca.',
-  },
-  no: {
-    ...BASE_STRINGS,
-    marketplace: 'Markedsplass',
-    buildingMaterials: 'Byggematerialer',
-    freeItems: 'Gratis',
-    catFurniture: 'Møbler',
-    catElectronics: 'Elektronikk',
-    catGarden: 'Hage & Utendørs',
-    catFashion: 'Klær & Sko',
-    catToys: 'Leker & Barn',
-    catSports: 'Sykler & Sport',
-    catBooks: 'Bøker & Kunst',
-    catOther: 'Annet',
-    heroTitle: 'Gi overskuddsmaterialer og ting et nytt liv.',
-    heroSubtitle: 'Kjøp, selg, gi bort eller bytt byggematerialer, verktøy og hverdagsvarer trygt.',
-    searchPlaceholder: 'Søk trelast, vinduer, møbler, verktøy...',
-    searchBtn: 'Søk',
-    allCountries: 'Alle land',
-    pickupOnly: 'Kun personlig henting',
-    postListing: 'Legg ut annonse',
-    signIn: 'Logg inn',
-    createTitle: 'Opprett annonse',
-    publishBtn: 'Publiser annonse',
-    postalCodeLabel: 'Postnummer',
-    currencyLabel: 'Valuta',
-    messageSeller: 'Melding / Bud',
-    acceptOffer: 'Godta',
-    declineOffer: 'Avslå',
-    terms: 'Vilkår',
-    privacy: 'Personvern (GDPR)',
-    contact: 'Kontakt',
-    explore: 'Utforsk',
-    legal: 'Juridisk',
-    footerTagline: 'Internasjonal markedsplass for sirkulær økonomi.',
-    personalPickupLabel: 'Personlig henting av pakke',
-    personalPickupBadge: 'Henting',
-    shippingAddressTitle: 'Min leveringsadresse (privat)',
-    saveAddressBtn: 'Lagre adresse',
-    approxConversionNote: 'ca.',
-  },
-  da: {
-    ...BASE_STRINGS,
-    marketplace: 'Markedsplads',
-    buildingMaterials: 'Byggematerialer',
-    freeItems: 'Gratis',
-    catFurniture: 'Møbler',
-    catElectronics: 'Elektronik',
-    catGarden: 'Have & Udendørs',
-    catFashion: 'Tøj & Sko',
-    catToys: 'Legetøj & Børn',
-    catSports: 'Cykler & Sport',
-    catBooks: 'Bøger & Kunst',
-    catOther: 'Andet',
-    heroTitle: 'Giv overskydende materialer og ting et nyt liv.',
-    heroSubtitle: 'Køb, sælg, donér eller byt byggematerialer, værktøj og hverdagsvarer sikkert.',
-    searchPlaceholder: 'Søg træ, vinduer, møbler, værktøj...',
-    searchBtn: 'Søg',
-    allCountries: 'Alle lande',
-    pickupOnly: 'Kun personlig afhentning',
-    postListing: 'Opret annonce',
-    signIn: 'Log ind',
-    createTitle: 'Opret annonce',
-    publishBtn: 'Offentliggør annonce',
-    postalCodeLabel: 'Postnummer',
-    currencyLabel: 'Valuta',
-    messageSeller: 'Besked / Tilbud',
-    acceptOffer: 'Acceptér',
-    declineOffer: 'Afvis',
-    terms: 'Vilkår og betingelser',
-    privacy: 'Privatlivspolitik (GDPR)',
-    contact: 'Kontakt',
-    explore: 'Udforsk',
-    legal: 'Juridisk',
-    footerTagline: 'International markedsplads for cirkulær økonomi.',
-    personalPickupLabel: 'Personlig afhentning af pakke',
-    personalPickupBadge: 'Afhentning',
-    shippingAddressTitle: 'Min leveringsadresse (privat)',
-    saveAddressBtn: 'Gem adresse',
-    approxConversionNote: 'ca.',
-  },
-  sv: {
-    ...BASE_STRINGS,
-    marketplace: 'Marknadsplats',
-    buildingMaterials: 'Byggmaterial',
-    freeItems: 'Gratis',
-    catFurniture: 'Möbler',
-    catElectronics: 'Elektronik',
-    catGarden: 'Trädgård & Utomhus',
-    catFashion: 'Kläder & Skor',
-    catToys: 'Leksaker & Barn',
-    catSports: 'Cyklar & Sport',
-    catBooks: 'Böcker & Konst',
-    catOther: 'Övrigt',
-    heroTitle: 'Ge överblivna material och saker ett nytt liv.',
-    heroSubtitle: 'Köp, sälj, skänk eller byt byggmaterial, verktyg och vardagsvaror säkert.',
-    searchPlaceholder: 'Sök virke, fönster, möbler, verktyg...',
-    searchBtn: 'Sök',
-    allCountries: 'Alla länder',
-    pickupOnly: 'Endast personlig upphämtning',
-    postListing: 'Skapa annons',
-    signIn: 'Logga in',
-    createTitle: 'Skapa annons',
-    publishBtn: 'Publicera annons',
-    postalCodeLabel: 'Postnummer',
-    currencyLabel: 'Valuta',
-    messageSeller: 'Meddelande / Bud',
-    acceptOffer: 'Acceptera',
-    declineOffer: 'Avböj',
-    terms: 'Villkor',
-    privacy: 'Integritetspolicy (GDPR)',
-    contact: 'Kontakt',
-    explore: 'Utforska',
-    legal: 'Juridiskt',
-    footerTagline: 'Internationell marknadsplats för cirkulär ekonomi.',
-    personalPickupLabel: 'Personlig upphämtning av paket',
-    personalPickupBadge: 'Upphämtning',
-    shippingAddressTitle: 'Min leveransadress (privat)',
-    saveAddressBtn: 'Spara adress',
-    approxConversionNote: 'ca',
-  },
-  nl: {
-    ...BASE_STRINGS,
-    marketplace: 'Marktplaats',
-    buildingMaterials: 'Bouwmaterialen',
-    freeItems: 'Gratis',
-    catFurniture: 'Meubels',
-    catElectronics: 'Elektronica',
-    catGarden: 'Tuin & Buiten',
-    catFashion: 'Mode & Schoenen',
-    catToys: 'Speelgoed & Kinderen',
-    catSports: 'Fietsen & Sport',
-    catBooks: 'Boeken & Kunst',
-    catOther: 'Overig',
-    heroTitle: 'Geef overtollige materialen en spullen een tweede leven.',
-    heroSubtitle: 'Koop, verkoop, doneer of ruil bouwmaterialen, gereedschap en alledaagse spullen veilig.',
-    searchPlaceholder: 'Zoek hout, ramen, meubels, gereedschap...',
-    searchBtn: 'Zoeken',
-    allCountries: 'Alle landen',
-    pickupOnly: 'Alleen persoonlijk ophalen',
-    postListing: 'Plaats advertentie',
-    signIn: 'Inloggen',
-    createTitle: 'Advertentie maken',
-    publishBtn: 'Advertentie plaatsen',
-    postalCodeLabel: 'Postcode',
-    currencyLabel: 'Valuta',
-    messageSeller: 'Bericht / Bod',
-    acceptOffer: 'Accepteren',
-    declineOffer: 'Weigeren',
-    terms: 'Voorwaarden',
-    privacy: 'Privacybeleid (AVG)',
-    contact: 'Contact',
-    explore: 'Ontdekken',
-    legal: 'Juridisch',
-    footerTagline: 'Internationale marktplaats voor circulaire economie.',
-    personalPickupLabel: 'Persoonlijk pakket ophalen',
-    personalPickupBadge: 'Ophalen',
-    shippingAddressTitle: 'Mijn verzendadres (privé)',
-    saveAddressBtn: 'Adres opslaan',
-    approxConversionNote: 'ca.',
-  },
-  fr: {
-    ...BASE_STRINGS,
-    marketplace: 'Place de marché',
-    buildingMaterials: 'Matériaux de construction',
-    freeItems: 'Gratuit',
-    catFurniture: 'Meubles',
-    catElectronics: 'Électronique',
-    catGarden: 'Jardin & Extérieur',
-    catFashion: 'Mode & Chaussures',
-    catToys: 'Jouets & Enfants',
-    catSports: 'Vélos & Sport',
-    catBooks: 'Livres & Art',
-    catOther: 'Autre',
-    heroTitle: 'Offrez une seconde vie aux matériaux et objets.',
-    heroSubtitle: 'Achetez, vendez, donnez ou échangez des matériaux de construction, outils et objets en toute sécurité.',
-    searchPlaceholder: 'Rechercher bois, fenêtres, meubles, outils...',
-    searchBtn: 'Rechercher',
-    allCountries: 'Tous les pays',
-    pickupOnly: 'Retrait en main propre uniquement',
-    postListing: 'Publier une annonce',
-    signIn: 'Connexion',
-    createTitle: 'Créer une annonce',
-    publishBtn: 'Publier l’annonce',
-    postalCodeLabel: 'Code postal',
-    currencyLabel: 'Devise',
-    messageSeller: 'Message / Offre',
-    acceptOffer: 'Accepter',
-    declineOffer: 'Refuser',
-    terms: 'Conditions générales',
-    privacy: 'Confidentialité (RGPD)',
-    contact: 'Contact',
-    explore: 'Explorer',
-    legal: 'Légal',
-    footerTagline: 'Place de marché internationale d’économie circulaire.',
-    personalPickupLabel: 'Retrait de colis en main propre',
-    personalPickupBadge: 'Retrait',
-    shippingAddressTitle: 'Mon adresse de livraison (privée)',
-    saveAddressBtn: 'Enregistrer l’adresse',
-    approxConversionNote: 'env.',
-  },
-  es: {
-    ...BASE_STRINGS,
-    marketplace: 'Mercado',
-    buildingMaterials: 'Materiales de construcción',
-    freeItems: 'Gratis',
-    catFurniture: 'Muebles',
-    catElectronics: 'Electrónica',
-    catGarden: 'Jardín y Exterior',
-    catFashion: 'Moda y Calzado',
-    catToys: 'Juguetes y Niños',
-    catSports: 'Bicis y Deporte',
-    catBooks: 'Libros y Arte',
-    catOther: 'Otros',
-    heroTitle: 'Dale una segunda vida a materiales y objetos.',
-    heroSubtitle: 'Compra, vende, dona o intercambia materiales de construcción, herramientas y artículos con seguridad.',
-    searchPlaceholder: 'Buscar madera, ventanas, muebles, herramientas...',
-    searchBtn: 'Buscar',
-    allCountries: 'Todos los países',
-    pickupOnly: 'Solo recogida personal',
-    postListing: 'Publicar anuncio',
-    signIn: 'Iniciar sesión',
-    createTitle: 'Crear anuncio',
-    publishBtn: 'Publicar anuncio',
-    postalCodeLabel: 'Código postal',
-    currencyLabel: 'Moneda',
-    messageSeller: 'Mensaje / Oferta',
-    acceptOffer: 'Aceptar',
-    declineOffer: 'Rechazar',
-    terms: 'Términos y condiciones',
-    privacy: 'Privacidad (RGPD)',
-    contact: 'Contacto',
-    explore: 'Explorar',
-    legal: 'Legal',
-    footerTagline: 'Mercado internacional de economía circular.',
-    personalPickupLabel: 'Recogida personal del paquete',
-    personalPickupBadge: 'Recogida',
-    shippingAddressTitle: 'Mi dirección de envío (privada)',
-    saveAddressBtn: 'Guardar dirección',
-    approxConversionNote: 'aprox.',
-  },
-  it: {
-    ...BASE_STRINGS,
-    marketplace: 'Marketplace',
-    buildingMaterials: 'Materiali edili',
-    freeItems: 'Gratis',
-    catFurniture: 'Mobili',
-    catElectronics: 'Elettronica',
-    catGarden: 'Giardino e Esterni',
-    catFashion: 'Moda e Scarpe',
-    catToys: 'Giocattoli e Bambini',
-    catSports: 'Bici e Sport',
-    catBooks: 'Libri e Arte',
-    catOther: 'Altro',
-    heroTitle: 'Dai una seconda vita a materiali e oggetti.',
-    heroSubtitle: 'Compra, vendi, dona o scambia materiali edili, attrezzi e beni di uso quotidiano in sicurezza.',
-    searchPlaceholder: 'Cerca legno, finestre, mobili, attrezzi...',
-    searchBtn: 'Cerca',
-    allCountries: 'Tutti i paesi',
-    pickupOnly: 'Solo ritiro personale',
-    postListing: 'Pubblica annuncio',
-    signIn: 'Accedi',
-    createTitle: 'Crea annuncio',
-    publishBtn: 'Pubblica annuncio',
-    postalCodeLabel: 'CAP',
-    currencyLabel: 'Valuta',
-    messageSeller: 'Messaggio / Offerta',
-    acceptOffer: 'Accetta',
-    declineOffer: 'Rifiuta',
-    terms: 'Termini e condizioni',
-    privacy: 'Privacy (GDPR)',
-    contact: 'Contatti',
-    explore: 'Esplora',
-    legal: 'Legale',
-    footerTagline: 'Marketplace internazionale di economia circolare.',
-    personalPickupLabel: 'Ritiro personale del pacco',
-    personalPickupBadge: 'Ritiro',
-    shippingAddressTitle: 'Il mio indirizzo di spedizione (privato)',
-    saveAddressBtn: 'Salva indirizzo',
-    approxConversionNote: 'circa',
-  },
-  pt: {
-    ...BASE_STRINGS,
-    marketplace: 'Mercado',
-    buildingMaterials: 'Materiais de construção',
-    freeItems: 'Grátis',
-    catFurniture: 'Móveis',
-    catElectronics: 'Eletrónica',
-    catGarden: 'Jardim e Exterior',
-    catFashion: 'Moda e Calçado',
-    catToys: 'Brinquedos e Crianças',
-    catSports: 'Bicicletas e Desporto',
-    catBooks: 'Livros e Arte',
-    catOther: 'Outros',
-    heroTitle: 'Dê uma segunda vida a materiais e objetos.',
-    heroSubtitle: 'Compre, venda, doe ou troque materiais de construção, ferramentas e bens com segurança.',
-    searchPlaceholder: 'Pesquisar madeira, janelas, móveis, ferramentas...',
-    searchBtn: 'Pesquisar',
-    allCountries: 'Todos os países',
-    pickupOnly: 'Apenas levantamento pessoal',
-    postListing: 'Publicar anúncio',
-    signIn: 'Entrar',
-    createTitle: 'Criar anúncio',
-    publishBtn: 'Publicar anúncio',
-    postalCodeLabel: 'Código postal',
-    currencyLabel: 'Moeda',
-    messageSeller: 'Mensagem / Oferta',
-    acceptOffer: 'Aceitar',
-    declineOffer: 'Recusar',
-    terms: 'Termos e condições',
-    privacy: 'Privacidade (RGPD)',
-    contact: 'Contacto',
-    explore: 'Explorar',
-    legal: 'Legal',
-    footerTagline: 'Mercado internacional de economia circular.',
-    personalPickupLabel: 'Levantamento pessoal da encomenda',
-    personalPickupBadge: 'Levantamento',
-    shippingAddressTitle: 'A minha morada de envio (privada)',
-    saveAddressBtn: 'Guardar morada',
-    approxConversionNote: 'aprox.',
-  },
-  pl: {
-    ...BASE_STRINGS,
-    marketplace: 'Rynek',
-    buildingMaterials: 'Materiały budowlane',
-    freeItems: 'Za darmo',
-    catFurniture: 'Meble',
-    catElectronics: 'Elektronika',
-    catGarden: 'Ogród i Zewnątrz',
-    catFashion: 'Moda i Buty',
-    catToys: 'Zabawki i Dzieci',
-    catSports: 'Rowery i Sport',
-    catBooks: 'Książki i Sztuka',
-    catOther: 'Inne',
-    heroTitle: 'Daj materiałom i przedmiotom drugie życie.',
-    heroSubtitle: 'Kupuj, sprzedawaj, oddawaj lub wymieniaj materiały budowlane, narzędzia i przedmioty bezpiecznie.',
-    searchPlaceholder: 'Szukaj drewna, okien, mebli, narzędzi...',
-    searchBtn: 'Szukaj',
-    allCountries: 'Wszystkie kraje',
-    pickupOnly: 'Tylko odbiór osobisty',
-    postListing: 'Dodaj ogłoszenie',
-    signIn: 'Zaloguj się',
-    createTitle: 'Dodaj ogłoszenie',
-    publishBtn: 'Opublikuj ogłoszenie',
-    postalCodeLabel: 'Kod pocztowy',
-    currencyLabel: 'Waluta',
-    messageSeller: 'Wiadomość / Oferta',
-    acceptOffer: 'Akceptuj',
-    declineOffer: 'Odrzuć',
-    terms: 'Regulamin',
-    privacy: 'Prywatność (RODO)',
-    contact: 'Kontakt',
-    explore: 'Przeglądaj',
-    legal: 'Prawo',
-    footerTagline: 'Międzynarodowy rynek gospodarki o obiegu zamkniętym.',
-    personalPickupLabel: 'Odbiór osobisty paczki',
-    personalPickupBadge: 'Odbiór',
-    shippingAddressTitle: 'Mój adres dostawy (prywatny)',
-    saveAddressBtn: 'Zapisz adres',
-    approxConversionNote: 'ok.',
-  },
-  bg: {
-    ...BASE_STRINGS,
-    marketplace: 'Пазар',
-    buildingMaterials: 'Строителни материали',
-    freeItems: 'Безплатно',
-    catFurniture: 'Мебели',
-    catElectronics: 'Електроника',
-    catGarden: 'Градина и двор',
-    catFashion: 'Мода и обувки',
-    catToys: 'Играчки и деца',
-    catSports: 'Велосипеди и спорт',
-    catBooks: 'Книги и изкуство',
-    catOther: 'Други',
-    heroTitle: 'Дайте втори живот на материалите и вещите.',
-    heroSubtitle: 'Купувайте, продавайте, дарявайте или разменяйте строителни материали, инструменти и стоки безопасно.',
-    searchPlaceholder: 'Търси дърво, прозорци, мебели, инструменти...',
-    searchBtn: 'Търси',
-    allCountries: 'Всички държави',
-    pickupOnly: 'Само лично вземане',
-    postListing: 'Публикувай обява',
-    signIn: 'Вход',
-    createTitle: 'Създай обява',
-    publishBtn: 'Публикувай',
-    postalCodeLabel: 'Пощенски код',
-    currencyLabel: 'Валута',
-    messageSeller: 'Съобщение / Оферта',
-    acceptOffer: 'Приеми',
-    declineOffer: 'Откажи',
-    terms: 'Общи условия',
-    privacy: 'Поверителност (GDPR)',
-    contact: 'Контакти',
-    explore: 'Разгледай',
-    legal: 'Правни',
-    footerTagline: 'Международен пазар за кръгова икономика.',
-    personalPickupLabel: 'Лично вземане на пратка',
-    personalPickupBadge: 'Лично вземане',
-    shippingAddressTitle: 'Моят адрес за доставка (личен)',
-    saveAddressBtn: 'Запази адреса',
-    approxConversionNote: 'прибл.',
-  },
-  sr: {
-    ...BASE_STRINGS,
-    marketplace: 'Tržište',
-    buildingMaterials: 'Građevinski materijal',
-    freeItems: 'Besplatno',
-    catFurniture: 'Nameštaj',
-    catElectronics: 'Elektronika',
-    catGarden: 'Bašta i dvorište',
-    catFashion: 'Moda i obuća',
-    catToys: 'Igračke i deca',
-    catSports: 'Bicikli i sport',
-    catBooks: 'Knjige i umetnost',
-    catOther: 'Ostalo',
-    heroTitle: 'Dajte novi život materijalima i stvarima.',
-    heroSubtitle: 'Kupujte, prodajte, donirajte ili menjajte građevinski materijal, alate i svakodnevne stvari bezbedno.',
-    searchPlaceholder: 'Pretraži drvo, prozore, nameštaj, alate...',
-    searchBtn: 'Pretraži',
-    allCountries: 'Sve države',
-    pickupOnly: 'Samo lično preuzimanje',
-    postListing: 'Objavi oglas',
-    signIn: 'Prijava',
-    createTitle: 'Kreiraj oglas',
-    publishBtn: 'Objavi oglas',
-    postalCodeLabel: 'Poštanski broj',
-    currencyLabel: 'Valuta',
-    messageSeller: 'Poruka / Ponuda',
-    acceptOffer: 'Prihvati',
-    declineOffer: 'Odbij',
-    terms: 'Uslovi korišćenja',
-    privacy: 'Privatnost (GDPR)',
-    contact: 'Kontakt',
-    explore: 'Istraži',
-    legal: 'Pravno',
-    footerTagline: 'Međunarodno tržište cirkularne ekonomije.',
-    personalPickupLabel: 'Lično preuzimanje paketa',
-    personalPickupBadge: 'Lično preuzimanje',
-    shippingAddressTitle: 'Moja adresa za dostavu (privatno)',
-    saveAddressBtn: 'Sačuvaj adresu',
-    approxConversionNote: 'pribl.',
+    followBtn: 'Urmărește',
+    followingBtn: 'Urmărit',
+    followingTab: 'Urmăriți',
+    reviewsTab: 'Recenzii',
+    reviewsTitle: 'Recenzii și Rating',
+    leaveReview: 'Lasă o recenzie',
+    reviewPlaceholder: 'Scrie experiența ta cu acest membru...',
+    submitReview: 'Publică recenzia',
+    noReviewsYet: 'Încă nu există recenzii.',
+    profileAvatarTitle: 'Poză de profil și Username',
+    uploadAvatar: 'Încarcă poză de profil',
+    removeAvatar: 'Șterge poza',
+    usernameLabel: 'Username',
+    saveUsernameBtn: 'Salvează username',
+    usernameCooldownNote: 'Poți schimba username-ul o singură dată la 30 de zile.',
+    usernameUpdatedToast: 'Username actualizat!',
+    reviewSubmittedToast: 'Recenzia a fost publicată!',
+    loginRequiredAction: 'Te rugăm să te autentifici mai întâi.',
   },
 };
 
@@ -1319,6 +750,8 @@ function GogouseLogo({ light = false, showSlogan = false }) {
   );
 }
 
+const USERNAME_COOLDOWN_MS = 30 * 24 * 60 * 60 * 1000;
+
 export default function App() {
   const [currentView, setCurrentView] = useState('marketplace');
   const [profileTab, setProfileTab] = useState('sells');
@@ -1355,6 +788,17 @@ export default function App() {
   const [toast, setToast] = useState(null);
   const [nowTick, setNowTick] = useState(() => Date.now());
   const [locLoading, setLocLoading] = useState(false);
+
+  // Profile avatar & monthly username limit
+  const [userAvatar, setUserAvatar] = useState(() => safeLoad('gogouse_avatar', ''));
+  const [usernameInput, setUsernameInput] = useState(() => safeLoad('gogouse_user', null)?.name || '');
+  const [lastUsernameChangeAt, setLastUsernameChangeAt] = useState(() => safeLoad('gogouse_last_username_change', null));
+
+  // Follow & Reviews
+  const [followingMap, setFollowingMap] = useState(() => safeLoad('gogouse_following', {}));
+  const [reviews, setReviews] = useState(() => safeLoad('gogouse_reviews', []));
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewComment, setReviewComment] = useState('');
 
   const [editingListingId, setEditingListingId] = useState(null);
   const [formTitle, setFormTitle] = useState('');
@@ -1424,6 +868,14 @@ export default function App() {
   useEffect(() => { safeSave('gogouse_chats', chatMessages); }, [chatMessages]);
   useEffect(() => { safeSave('gogouse_reports', reports); }, [reports]);
   useEffect(() => { safeSave('gogouse_offer_decisions', offerDecisions); }, [offerDecisions]);
+  useEffect(() => { safeSave('gogouse_avatar', userAvatar); }, [userAvatar]);
+  useEffect(() => { safeSave('gogouse_last_username_change', lastUsernameChangeAt); }, [lastUsernameChangeAt]);
+  useEffect(() => { safeSave('gogouse_following', followingMap); }, [followingMap]);
+  useEffect(() => { safeSave('gogouse_reviews', reviews); }, [reviews]);
+
+  useEffect(() => {
+    if (user?.name) setUsernameInput(user.name);
+  }, [user?.name]);
 
   useEffect(() => {
     const id = setInterval(() => setNowTick(Date.now()), 30000);
@@ -1471,6 +923,32 @@ export default function App() {
           const dbIds = new Set(dbItems.map((i) => i.id));
           const localOnly = prev.filter((i) => !dbIds.has(i.id) && String(i.id).startsWith('l-'));
           return [...dbItems, ...localOnly];
+        });
+      });
+    return () => { mounted = false; };
+  }, []);
+
+  useEffect(() => {
+    let mounted = true;
+    supabase
+      .from('reviews')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .then(({ data, error }) => {
+        if (!mounted || error || !Array.isArray(data) || data.length === 0) return;
+        const mapped = data.map((r) => ({
+          id: r.id,
+          targetKey: r.target_key,
+          targetName: r.target_name || r.target_key,
+          reviewerId: r.reviewer_id,
+          reviewerName: r.reviewer_name || 'Member',
+          rating: Number(r.rating) || 5,
+          comment: r.comment || '',
+          createdAt: r.created_at || new Date().toISOString(),
+        }));
+        setReviews((prev) => {
+          const ids = new Set(mapped.map((x) => x.id));
+          return [...mapped, ...prev.filter((x) => !ids.has(x.id))];
         });
       });
     return () => { mounted = false; };
@@ -1545,8 +1023,137 @@ export default function App() {
     return item.seller === user.name;
   };
 
+  const getSellerKey = (item) => item.user_id || item.seller || 'seller';
+
+  const getSellerRatingStats = (targetKey) => {
+    const list = reviews.filter((r) => r.targetKey === targetKey);
+    if (!list.length) return { avg: 0, count: 0, list: [] };
+    const sum = list.reduce((acc, r) => acc + (Number(r.rating) || 0), 0);
+    return { avg: (sum / list.length).toFixed(1), count: list.length, list };
+  };
+
+  const toggleFollowSeller = async (item) => {
+    if (!user) {
+      setAuthModalOpen(true);
+      return showToast(t.loginRequiredAction);
+    }
+    const key = getSellerKey(item);
+    if (isOwner(item)) return;
+
+    const currentlyFollowing = Boolean(followingMap[key]);
+    if (currentlyFollowing) {
+      setFollowingMap((prev) => {
+        const next = { ...prev };
+        delete next[key];
+        return next;
+      });
+      if (user.id) {
+        await supabase.from('follows').delete().eq('follower_id', user.id).eq('target_key', key);
+      }
+      showToast(`${t.followBtn}: ${item.seller}`);
+    } else {
+      setFollowingMap((prev) => ({ ...prev, [key]: item.seller || 'Member' }));
+      if (user.id) {
+        await supabase.from('follows').upsert({ follower_id: user.id, target_key: key, target_name: item.seller || 'Member' });
+      }
+      showToast(`${t.followingBtn}: ${item.seller}`);
+    }
+  };
+
+  const handleSubmitReview = async (e, targetItem) => {
+    e.preventDefault();
+    if (!user) {
+      setAuthModalOpen(true);
+      return showToast(t.loginRequiredAction);
+    }
+    const key = getSellerKey(targetItem);
+    const newRev = {
+      id: `rev-${Date.now()}`,
+      targetKey: key,
+      targetName: targetItem.seller || 'Member',
+      reviewerId: user.id || 'local',
+      reviewerName: user.name || 'Member',
+      rating: Number(reviewRating) || 5,
+      comment: reviewComment.trim(),
+      createdAt: new Date().toISOString(),
+    };
+    setReviews((prev) => [newRev, ...prev]);
+    setReviewComment('');
+    setReviewRating(5);
+    showToast(t.reviewSubmittedToast);
+
+    if (user.id) {
+      await supabase.from('reviews').insert({
+        target_key: key,
+        target_name: targetItem.seller || 'Member',
+        reviewer_id: user.id,
+        reviewer_name: user.name || 'Member',
+        rating: newRev.rating,
+        comment: newRev.comment,
+      });
+    }
+  };
+
+  const handleAvatarUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024) return showToast('Max 10 MB');
+    try {
+      const compressed = await compressImage(file, 400, 0.8);
+      setUserAvatar(compressed);
+      showToast(t.uploadAvatar);
+      if (user?.id) {
+        await supabase.from('profiles').upsert({
+          id: user.id,
+          username: user.name,
+          avatar_url: compressed,
+          updated_at: new Date().toISOString(),
+        });
+      }
+    } catch {
+      showToast('Image error');
+    }
+  };
+
+  const remainingUsernameDays = useMemo(() => {
+    if (!lastUsernameChangeAt) return 0;
+    const elapsed = Date.now() - new Date(lastUsernameChangeAt).getTime();
+    if (elapsed >= USERNAME_COOLDOWN_MS) return 0;
+    return Math.ceil((USERNAME_COOLDOWN_MS - elapsed) / (24 * 60 * 60 * 1000));
+  }, [lastUsernameChangeAt, nowTick]);
+
+  const handleSaveUsername = async (e) => {
+    e.preventDefault();
+    const clean = usernameInput.trim();
+    if (!clean || clean.length < 2) return;
+    if (remainingUsernameDays > 0) {
+      return showToast(`${t.usernameCooldownNote} (${remainingUsernameDays}d)`);
+    }
+    const nowIso = new Date().toISOString();
+    setUser((prev) => (prev ? { ...prev, name: clean } : { id: `local-${Date.now()}`, name: clean, email: '' }));
+    setLastUsernameChangeAt(nowIso);
+    showToast(t.usernameUpdatedToast);
+
+    if (user?.id) {
+      await supabase.auth.updateUser({ data: { full_name: clean } });
+      await supabase.from('profiles').upsert({
+        id: user.id,
+        username: clean,
+        avatar_url: userAvatar || null,
+        last_username_change: nowIso,
+        updated_at: nowIso,
+      });
+    }
+  };
+
   const myListings = useMemo(() => listings.filter((item) => isOwner(item)), [listings, user]);
   const savedListings = useMemo(() => listings.filter((item) => savedIds.includes(item.id)), [listings, savedIds]);
+  const myReviews = useMemo(() => {
+    if (!user) return [];
+    const keys = new Set([user.id, user.name].filter(Boolean));
+    return reviews.filter((r) => keys.has(r.targetKey) || r.reviewerId === user.id);
+  }, [reviews, user]);
+
   const myOrders = useMemo(() => {
     const items = [];
     Object.entries(chatMessages || {}).forEach(([listingId, msgs]) => {
@@ -1763,11 +1370,6 @@ export default function App() {
     if (cond === 'Used - Fair') return t.condFair;
     if (cond === 'Needs Repair') return t.condRepair;
     return cond;
-  };
-
-  const translateCategory = (catId) => {
-    const found = CATEGORIES.find((c) => c.id === catId);
-    return found ? t[found.key] || found.id : catId;
   };
 
   const availableCountries = useMemo(() => {
@@ -2051,7 +1653,7 @@ export default function App() {
     if (!activeChatItem.user_id) {
       setChatMessages((prev) => ({
         ...prev,
-        [activeChatItem.id]: [...(prev[activeChatItem.id] || []), { id: `local-offer-${Date.now()}`, fromMe: true, senderName: user.name, text: `${offerText} (demo)`, isOffer: true }],
+        [activeChatItem.id]: [...(prev[activeChatItem.id] || []), { id: `local-offer-${Date.now()}`, fromMe: true, senderName: user.name, text: offerText, isOffer: true }],
       }));
       setOfferPrice(String(amount));
       return showToast(t.offerSent);
@@ -2116,6 +1718,9 @@ export default function App() {
     const isSaved = savedIds.includes(item.id);
     const isInBundle = bundleIds.includes(item.id);
     const owner = isOwner(item);
+    const sellerKey = getSellerKey(item);
+    const isFollowing = Boolean(followingMap[sellerKey]);
+    const ratingStats = getSellerRatingStats(sellerKey);
     const itemCur = item.currency || getCurrencyForCountry(item.country);
     const rawAmount = item.type === 'bid' ? (item.currentBid || item.price) : item.price;
 
@@ -2165,6 +1770,26 @@ export default function App() {
               <p className="text-[10px] text-[#52796F]/80 mt-1">({t.approxConversionNote} {formatPrice(rawAmount, itemCur)})</p>
             )}
           </div>
+
+          <div className="flex items-center justify-between text-[11px] text-[#52796F]">
+            <span className="truncate font-semibold text-[#1B4332]">
+              {item.seller}
+              {ratingStats.count > 0 && ` • ★ ${ratingStats.avg} (${ratingStats.count})`}
+            </span>
+            {!owner && (
+              <button
+                type="button"
+                onClick={() => toggleFollowSeller(item)}
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-bold transition ${
+                  isFollowing ? 'bg-[#2D6A4F] text-white' : 'bg-[#F5F0E6] text-[#1B4332] hover:bg-[#1B4332] hover:text-white'
+                }`}
+              >
+                {isFollowing ? <UserCheck className="w-3 h-3" /> : <UserPlus className="w-3 h-3" />}
+                {isFollowing ? t.followingBtn : t.followBtn}
+              </button>
+            )}
+          </div>
+
           <div className="pt-3 border-t border-[#1B4332]/10 flex items-center justify-between text-xs text-[#52796F]">
             <span className="flex items-center gap-1"><MapPin className="w-3.5 h-3.5" /> {item.city}, {item.country}</span>
             {item.type === 'bid' && item.endsAt ? (
@@ -2340,14 +1965,66 @@ export default function App() {
     }
 
     if (currentView === 'profile') {
+      const followingEntries = Object.entries(followingMap);
       return (
         <div className="max-w-5xl mx-auto px-4 py-10 space-y-6">
-          <div className="bg-white rounded-3xl border border-[#1B4332]/10 p-6 flex items-center justify-between">
-            <div>
-              <h1 className="text-2xl font-extrabold text-[#1B4332]">{user?.name || t.myAccount}</h1>
-              <p className="text-xs text-[#52796F]">{user?.email}</p>
+          <div className="bg-white rounded-3xl border border-[#1B4332]/10 p-6 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+              {userAvatar ? (
+                <img src={userAvatar} alt="Avatar" className="w-16 h-16 rounded-2xl object-cover border border-[#1B4332]/15" />
+              ) : (
+                <div className="w-16 h-16 rounded-2xl bg-[#F5F0E6] text-[#1B4332] flex items-center justify-center">
+                  <User className="w-7 h-7" />
+                </div>
+              )}
+              <div>
+                <h1 className="text-2xl font-extrabold text-[#1B4332]">{user?.name || t.myAccount}</h1>
+                <p className="text-xs text-[#52796F]">{user?.email}</p>
+              </div>
             </div>
             <button onClick={navigateToMarketplace} className="text-xs font-bold text-[#52796F]">← {t.backToMarketplace}</button>
+          </div>
+
+          <div className="bg-white rounded-3xl border border-[#1B4332]/10 p-6 space-y-4">
+            <h2 className="text-base font-extrabold text-[#1B4332]">{t.profileAvatarTitle}</h2>
+            <div className="flex flex-wrap items-center gap-3">
+              <label className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#F5F0E6] hover:bg-[#1B4332] text-[#1B4332] hover:text-white text-xs font-bold cursor-pointer transition">
+                <Camera className="w-4 h-4" />
+                <span>{t.uploadAvatar}</span>
+                <input type="file" accept="image/*" onChange={handleAvatarUpload} className="hidden" />
+              </label>
+              {userAvatar && (
+                <button type="button" onClick={() => setUserAvatar('')} className="px-3 py-2 rounded-xl border text-xs font-bold text-red-700">
+                  {t.removeAvatar}
+                </button>
+              )}
+            </div>
+
+            <form onSubmit={handleSaveUsername} className="space-y-2 pt-1">
+              <label className="block text-xs font-bold text-[#1B4332]">{t.usernameLabel}</label>
+              <div className="flex flex-col sm:flex-row gap-2">
+                <input
+                  type="text"
+                  value={usernameInput}
+                  onChange={(e) => setUsernameInput(e.target.value)}
+                  placeholder={t.usernameLabel}
+                  className={inputClass}
+                />
+                <button
+                  type="submit"
+                  disabled={remainingUsernameDays > 0}
+                  className={`px-5 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap ${
+                    remainingUsernameDays > 0 ? 'bg-gray-200 text-gray-500 cursor-not-allowed' : 'bg-[#1B4332] hover:bg-[#2D6A4F] text-white'
+                  }`}
+                >
+                  {t.saveUsernameBtn}
+                </button>
+              </div>
+              <p className="text-[11px] text-[#52796F]">
+                {t.usernameCooldownNote}
+                {remainingUsernameDays > 0 ? ` (${remainingUsernameDays} days left)` : ''}
+              </p>
+            </form>
           </div>
 
           <div className="flex flex-wrap items-center gap-3 bg-white rounded-2xl border border-[#1B4332]/10 p-4">
@@ -2378,13 +2055,11 @@ export default function App() {
           </div>
 
           <form onSubmit={handleSaveShippingAddress} className="bg-white rounded-3xl border border-[#1B4332]/10 p-6 space-y-4">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <h2 className="text-base font-extrabold text-[#1B4332] flex items-center gap-2">
-                  <Home className="w-4 h-4" /> {t.shippingAddressTitle}
-                </h2>
-                <p className="text-xs text-[#52796F] mt-0.5">{t.shippingAddressNote}</p>
-              </div>
+            <div>
+              <h2 className="text-base font-extrabold text-[#1B4332] flex items-center gap-2">
+                <Home className="w-4 h-4" /> {t.shippingAddressTitle}
+              </h2>
+              <p className="text-xs text-[#52796F] mt-0.5">{t.shippingAddressNote}</p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <input type="text" value={shippingAddress.fullName} onChange={(e) => setShippingAddress((p) => ({ ...p, fullName: e.target.value }))} placeholder={t.fullNameLabel} className={inputClass} />
@@ -2401,13 +2076,53 @@ export default function App() {
             </button>
           </form>
 
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <button onClick={() => setProfileTab('sells')} className={`px-4 py-2 rounded-xl text-xs font-bold ${profileTab === 'sells' ? 'bg-[#1B4332] text-white' : 'bg-white'}`}>{t.postListing} ({myListings.length})</button>
             <button onClick={() => setProfileTab('saved')} className={`px-4 py-2 rounded-xl text-xs font-bold ${profileTab === 'saved' ? 'bg-[#1B4332] text-white' : 'bg-white'}`}>Saved ({savedListings.length})</button>
+            <button onClick={() => setProfileTab('following')} className={`px-4 py-2 rounded-xl text-xs font-bold ${profileTab === 'following' ? 'bg-[#1B4332] text-white' : 'bg-white'}`}>{t.followingTab} ({followingEntries.length})</button>
+            <button onClick={() => setProfileTab('reviews')} className={`px-4 py-2 rounded-xl text-xs font-bold ${profileTab === 'reviews' ? 'bg-[#1B4332] text-white' : 'bg-white'}`}>{t.reviewsTab} ({myReviews.length})</button>
             <button onClick={() => setProfileTab('orders')} className={`px-4 py-2 rounded-xl text-xs font-bold ${profileTab === 'orders' ? 'bg-[#1B4332] text-white' : 'bg-white'}`}>{t.makeOffer} ({myOrders.length})</button>
           </div>
+
           {profileTab === 'sells' && <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">{myListings.map(renderListingCard)}</div>}
           {profileTab === 'saved' && <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">{savedListings.map(renderListingCard)}</div>}
+          {profileTab === 'following' && (
+            <div className="space-y-2">
+              {followingEntries.length === 0 ? (
+                <div className="bg-white rounded-2xl p-6 text-xs text-[#52796F]">{t.followingTab}: 0</div>
+              ) : (
+                followingEntries.map(([key, name]) => (
+                  <div key={key} className="bg-white rounded-2xl p-4 flex items-center justify-between">
+                    <span className="font-bold text-sm">{name}</span>
+                    <button
+                      type="button"
+                      onClick={() => toggleFollowSeller({ user_id: key, seller: name })}
+                      className="px-3 py-1.5 rounded-xl bg-[#F5F0E6] text-xs font-bold"
+                    >
+                      {t.followingBtn}
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+          )}
+          {profileTab === 'reviews' && (
+            <div className="space-y-2">
+              {myReviews.length === 0 ? (
+                <div className="bg-white rounded-2xl p-6 text-xs text-[#52796F]">{t.noReviewsYet}</div>
+              ) : (
+                myReviews.map((r) => (
+                  <div key={r.id} className="bg-white rounded-2xl p-4 space-y-1">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-bold">{r.reviewerName} → {r.targetName}</span>
+                      <span className="font-extrabold text-amber-600">{'★'.repeat(r.rating)}</span>
+                    </div>
+                    {r.comment && <p className="text-xs text-[#52796F]">{r.comment}</p>}
+                  </div>
+                ))
+              )}
+            </div>
+          )}
           {profileTab === 'orders' && (
             <div className="space-y-3">
               {myOrders.map(({ listing, messages }) => (
@@ -2592,7 +2307,10 @@ export default function App() {
               <Plus className="w-4 h-4" /> <span className="hidden sm:inline">{t.postListing}</span>
             </button>
             {user ? (
-              <button onClick={() => setCurrentView('profile')} className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#1B4332]/20 text-xs font-bold"><User className="w-4 h-4" /> <span className="hidden sm:inline">{user.name}</span></button>
+              <button onClick={() => setCurrentView('profile')} className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#1B4332]/20 text-xs font-bold">
+                {userAvatar ? <img src={userAvatar} alt="" className="w-5 h-5 rounded-full object-cover" /> : <User className="w-4 h-4" />}
+                <span className="hidden sm:inline">{user.name}</span>
+              </button>
             ) : (
               <button onClick={() => setAuthModalOpen(true)} className="px-3.5 py-2 rounded-xl border border-[#1B4332]/20 text-xs font-bold">{t.signIn}</button>
             )}
@@ -2662,45 +2380,93 @@ export default function App() {
         </div>
       )}
 
-      {detailItem && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" onClick={() => setDetailItem(null)}>
-          <div className="bg-white rounded-3xl max-w-lg w-full overflow-hidden" onClick={(e) => e.stopPropagation()}>
-            <div className="bg-[#1B4332] text-white px-5 py-4 flex items-center justify-between">
-              <div>
-                <p className="text-base font-extrabold truncate">{detailItem.title}</p>
-                <p className="text-[11px] text-[#F5F0E6]/80">{detailItem.city}, {detailItem.country}{detailItem.postalCode ? ` • ${detailItem.postalCode}` : ''}</p>
+      {detailItem && (() => {
+        const sellerKey = getSellerKey(detailItem);
+        const stats = getSellerRatingStats(sellerKey);
+        const isFollowing = Boolean(followingMap[sellerKey]);
+        return (
+          <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" onClick={() => setDetailItem(null)}>
+            <div className="bg-white rounded-3xl max-w-lg w-full overflow-hidden max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+              <div className="bg-[#1B4332] text-white px-5 py-4 flex items-center justify-between">
+                <div>
+                  <p className="text-base font-extrabold truncate">{detailItem.title}</p>
+                  <p className="text-[11px] text-[#F5F0E6]/80">{detailItem.city}, {detailItem.country}{detailItem.postalCode ? ` • ${detailItem.postalCode}` : ''}</p>
+                </div>
+                <button onClick={() => setDetailItem(null)}><X className="w-5 h-5" /></button>
               </div>
-              <button onClick={() => setDetailItem(null)}><X className="w-5 h-5" /></button>
-            </div>
-            {detailItem.image && (
-              <div onClick={() => setLightboxImage({ src: detailItem.image, title: detailItem.title })} className="relative bg-black/5 cursor-pointer">
-                <img src={detailItem.image} alt={detailItem.title} className="w-full max-h-80 object-contain" />
-                <span className="absolute bottom-2 right-2 px-2 py-1 rounded-lg bg-black/60 text-white text-[10px] font-bold flex items-center gap-1"><Maximize2 className="w-3 h-3" /> {t.tapToZoom}</span>
-              </div>
-            )}
-            <div className="p-5 space-y-3 text-xs">
-              <div className="flex flex-wrap gap-2">
-                <span className="px-2.5 py-1 rounded-full bg-[#F5F0E6] font-bold">
-                  {detailItem.type === 'bid'
-                    ? `${formatConvertedPrice(detailItem.currentBid || detailItem.price, detailItem.currency || getCurrencyForCountry(detailItem.country))} (BID)`
-                    : detailItem.type === 'free'
-                      ? t.typeFree
-                      : formatConvertedPrice(detailItem.price, detailItem.currency || getCurrencyForCountry(detailItem.country))}
-                </span>
-                <span className="px-2.5 py-1 rounded-full bg-[#F5F0E6] font-bold">{translateCondition(detailItem.condition)}</span>
-                {detailItem.dimensions && <span className="px-2.5 py-1 rounded-full bg-[#F5F0E6] font-bold">{detailItem.dimensions}</span>}
-                {detailItem.personalPickup && <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 font-bold">{t.personalPickupBadge}</span>}
-              </div>
-              <p className="text-sm">{detailItem.description || t.noDescription}</p>
-              <p className="text-[#52796F]">{t.sellerLabel}: <strong>{detailItem.seller}</strong></p>
-              <div className="flex gap-2">
-                <button onClick={() => { const it = detailItem; setDetailItem(null); openChatForItem(it); }} className="flex-1 py-2.5 rounded-xl bg-[#1B4332] text-white font-bold">{t.messageSeller}</button>
-                {detailItem.type === 'sale' && <button onClick={() => toggleBundle(detailItem.id)} className="px-4 py-2.5 rounded-xl bg-[#F5F0E6] font-bold">{bundleIds.includes(detailItem.id) ? t.inBundle : t.addToBundle}</button>}
+              {detailItem.image && (
+                <div onClick={() => setLightboxImage({ src: detailItem.image, title: detailItem.title })} className="relative bg-black/5 cursor-pointer">
+                  <img src={detailItem.image} alt={detailItem.title} className="w-full max-h-80 object-contain" />
+                  <span className="absolute bottom-2 right-2 px-2 py-1 rounded-lg bg-black/60 text-white text-[10px] font-bold flex items-center gap-1"><Maximize2 className="w-3 h-3" /> {t.tapToZoom}</span>
+                </div>
+              )}
+              <div className="p-5 space-y-4 text-xs">
+                <div className="flex flex-wrap gap-2">
+                  <span className="px-2.5 py-1 rounded-full bg-[#F5F0E6] font-bold">
+                    {detailItem.type === 'bid'
+                      ? `${formatConvertedPrice(detailItem.currentBid || detailItem.price, detailItem.currency || getCurrencyForCountry(detailItem.country))} (BID)`
+                      : detailItem.type === 'free'
+                        ? t.typeFree
+                        : formatConvertedPrice(detailItem.price, detailItem.currency || getCurrencyForCountry(detailItem.country))}
+                  </span>
+                  <span className="px-2.5 py-1 rounded-full bg-[#F5F0E6] font-bold">{translateCondition(detailItem.condition)}</span>
+                  {detailItem.dimensions && <span className="px-2.5 py-1 rounded-full bg-[#F5F0E6] font-bold">{detailItem.dimensions}</span>}
+                  {detailItem.personalPickup && <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 font-bold">{t.personalPickupBadge}</span>}
+                </div>
+                <p className="text-sm">{detailItem.description || t.noDescription}</p>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[#52796F]">
+                    {t.sellerLabel}: <strong>{detailItem.seller}</strong>
+                    {stats.count > 0 && ` • ★ ${stats.avg} (${stats.count})`}
+                  </p>
+                  {!isOwner(detailItem) && (
+                    <button
+                      type="button"
+                      onClick={() => toggleFollowSeller(detailItem)}
+                      className={`px-3 py-1.5 rounded-xl font-bold ${isFollowing ? 'bg-[#2D6A4F] text-white' : 'bg-[#F5F0E6] text-[#1B4332]'}`}
+                    >
+                      {isFollowing ? t.followingBtn : t.followBtn}
+                    </button>
+                  )}
+                </div>
+                <div className="flex gap-2">
+                  <button onClick={() => { const it = detailItem; setDetailItem(null); openChatForItem(it); }} className="flex-1 py-2.5 rounded-xl bg-[#1B4332] text-white font-bold">{t.messageSeller}</button>
+                  {detailItem.type === 'sale' && <button onClick={() => toggleBundle(detailItem.id)} className="px-4 py-2.5 rounded-xl bg-[#F5F0E6] font-bold">{bundleIds.includes(detailItem.id) ? t.inBundle : t.addToBundle}</button>}
+                </div>
+
+                <div className="pt-3 border-t border-[#1B4332]/10 space-y-3">
+                  <h4 className="font-extrabold text-[#1B4332]">{t.reviewsTitle}</h4>
+                  {stats.list.length === 0 ? (
+                    <p className="text-[#52796F]">{t.noReviewsYet}</p>
+                  ) : (
+                    <div className="space-y-2">
+                      {stats.list.map((r) => (
+                        <div key={r.id} className="p-2.5 rounded-xl bg-[#F5F0E6]/60 space-y-0.5">
+                          <div className="flex justify-between font-bold">
+                            <span>{r.reviewerName}</span>
+                            <span className="text-amber-600">{'★'.repeat(r.rating)}</span>
+                          </div>
+                          {r.comment && <p className="text-[#52796F]">{r.comment}</p>}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {!isOwner(detailItem) && (
+                    <form onSubmit={(e) => handleSubmitReview(e, detailItem)} className="space-y-2 pt-1">
+                      <p className="font-bold text-[#1B4332]">{t.leaveReview}</p>
+                      <select value={reviewRating} onChange={(e) => setReviewRating(Number(e.target.value))} className={inputClass}>
+                        {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{'★'.repeat(n)} ({n}/5)</option>)}
+                      </select>
+                      <textarea rows={2} value={reviewComment} onChange={(e) => setReviewComment(e.target.value)} placeholder={t.reviewPlaceholder} className={inputClass} />
+                      <button type="submit" className="w-full py-2 rounded-xl bg-[#2D6A4F] text-white font-bold">{t.submitReview}</button>
+                    </form>
+                  )}
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {reportItem && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
@@ -2722,6 +2488,7 @@ export default function App() {
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4">
             <div className="flex items-center justify-between"><h2 className="text-xl font-extrabold">{t.signInRegister}</h2><button onClick={() => setAuthModalOpen(false)}><X className="w-5 h-5" /></button></div>
+            <p className="text-xs text-[#52796F]">{t.authDemoNote}</p>
             <input type="text" value={authName} onChange={(e) => setAuthName(e.target.value)} placeholder={t.namePlaceholder} className={inputClass} />
             <input type="email" value={authEmail} onChange={(e) => setAuthEmail(e.target.value)} placeholder={t.emailPlaceholder} className={inputClass} />
             <button disabled={authLoading} onClick={handleEmailLogin} className="w-full py-2.5 rounded-xl bg-[#1B4332] text-white text-sm font-bold">{t.continueWithEmail}</button>
