@@ -31,7 +31,6 @@ import {
   Image as ImageIcon,
   AlertTriangle,
   Mail,
-  Info,
   Pencil,
   Trash2,
   Maximize2,
@@ -582,6 +581,73 @@ export default function App() {
     };
   }, []);
 
+  // Load & subscribe to real-time messages from Supabase
+  useEffect(() => {
+    if (!activeChatItem || !user) return;
+    let active = true;
+
+    const loadMessages = async () => {
+      const { data, error } = await supabase
+        .from('messages')
+        .select('*')
+        .eq('listing_id', String(activeChatItem.id))
+        .order('created_at', { ascending: true });
+
+      if (!active || error || !Array.isArray(data)) return;
+      const mapped = data.map((m) => ({
+        id: m.id,
+        fromMe: m.sender_id === user.id,
+        senderName: m.sender_name,
+        text: m.content,
+        isOffer: Boolean(m.is_offer),
+      }));
+      setChatMessages((prev) => ({
+        ...prev,
+        [activeChatItem.id]: mapped,
+      }));
+    };
+
+    loadMessages();
+
+    const channel = supabase
+      .channel(`chat-${activeChatItem.id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'messages',
+          filter: `listing_id=eq.${String(activeChatItem.id)}`,
+        },
+        (payload) => {
+          const m = payload.new;
+          setChatMessages((prev) => {
+            const list = prev[activeChatItem.id] || [];
+            if (list.some((x) => x.id === m.id)) return prev;
+            return {
+              ...prev,
+              [activeChatItem.id]: [
+                ...list,
+                {
+                  id: m.id,
+                  fromMe: m.sender_id === user.id,
+                  senderName: m.sender_name,
+                  text: m.content,
+                  isOffer: Boolean(m.is_offer),
+                },
+              ],
+            };
+          });
+        }
+      )
+      .subscribe();
+
+    return () => {
+      active = false;
+      supabase.removeChannel(channel);
+    };
+  }, [activeChatItem, user]);
+
   const t = { ...UI_STRINGS.en, ...(UI_STRINGS[language] || {}) };
 
   const showToast = (msg) => {
@@ -1058,22 +1124,9 @@ export default function App() {
     setOfferError('');
     setChatInput('');
     setOfferPrice(item.type === 'sale' ? String(Math.round(item.price * 0.8)) : '');
-    setChatMessages((prev) => {
-      if (prev[item.id]) return prev;
-      return {
-        ...prev,
-        [item.id]: [
-          {
-            id: `sys-${Date.now()}`,
-            fromMe: false,
-            text: `Hi! Feel free to ask about "${item.title}" or send an offer.`,
-          },
-        ],
-      };
-    });
   };
 
-  const handleSendChat = (e) => {
+  const handleSendChat = async (e) => {
     e.preventDefault();
     if (!user) {
       setAuthModalOpen(true);
@@ -1081,17 +1134,23 @@ export default function App() {
     }
     if (!chatInput.trim() || !activeChatItem) return;
     const msg = chatInput.trim();
-    setChatMessages((prev) => ({
-      ...prev,
-      [activeChatItem.id]: [
-        ...(prev[activeChatItem.id] || []),
-        { id: `m-${Date.now()}`, fromMe: true, text: msg },
-      ],
-    }));
     setChatInput('');
+
+    const { error } = await supabase.from('messages').insert({
+      listing_id: String(activeChatItem.id),
+      sender_id: user.id,
+      sender_name: user.name || 'Member',
+      receiver_id: activeChatItem.user_id || null,
+      content: msg,
+      is_offer: false,
+    });
+
+    if (error) {
+      showToast(`Message error: ${error.message}`);
+    }
   };
 
-  const handleSendOffer = (customAmount) => {
+  const handleSendOffer = async (customAmount) => {
     if (!user) {
       setAuthModalOpen(true);
       return;
@@ -1105,18 +1164,21 @@ export default function App() {
     }
     setOfferError('');
     const discountPct = Math.round(((activeChatItem.price - amount) / activeChatItem.price) * 100);
-    setChatMessages((prev) => ({
-      ...prev,
-      [activeChatItem.id]: [
-        ...(prev[activeChatItem.id] || []),
-        {
-          id: `off-${Date.now()}`,
-          fromMe: true,
-          isOffer: true,
-          text: `Offer: €${amount}${discountPct > 0 ? ` (-${discountPct}%)` : ''}`,
-        },
-      ],
-    }));
+    const offerText = `Offer: €${amount}${discountPct > 0 ? ` (-${discountPct}%)` : ''}`;
+
+    const { error } = await supabase.from('messages').insert({
+      listing_id: String(activeChatItem.id),
+      sender_id: user.id,
+      sender_name: user.name || 'Member',
+      receiver_id: activeChatItem.user_id || null,
+      content: offerText,
+      is_offer: true,
+    });
+
+    if (error) {
+      showToast(`Offer error: ${error.message}`);
+      return;
+    }
     setOfferPrice(String(amount));
     showToast(t.offerSent || 'Offer sent to seller!');
   };
@@ -1663,7 +1725,7 @@ export default function App() {
                 </button>
               </div>
               <p className="text-sm text-[#1B4332]/85 leading-relaxed">
-                GOGOUSE uses Supabase for authentication and cloud listing storage, plus browser localStorage for UI preferences.
+                GOGOUSE uses Supabase for authentication, cloud listing storage, and real-time messaging, plus browser localStorage for UI preferences.
               </p>
             </div>
           </div>
@@ -2071,16 +2133,25 @@ export default function App() {
               </button>
             </div>
             <div className="p-4 space-y-2.5 h-56 overflow-y-auto bg-[#F5F0E6]/40">
-              {(chatMessages[activeChatItem.id] || []).map((m) => (
-                <div
-                  key={m.id}
-                  className={`p-2.5 rounded-2xl text-xs leading-relaxed ${
-                    m.fromMe ? 'bg-[#1B4332] text-white ml-8' : 'bg-white text-[#1B4332] border border-[#1B4332]/10 mr-8'
-                  } ${m.isOffer ? 'font-extrabold border border-amber-300/60' : ''}`}
-                >
-                  {m.text}
-                </div>
-              ))}
+              {(chatMessages[activeChatItem.id] || []).length === 0 ? (
+                <p className="text-xs text-center text-[#52796F] py-6">
+                  No messages yet. Say hi or send an offer below!
+                </p>
+              ) : (
+                (chatMessages[activeChatItem.id] || []).map((m) => (
+                  <div
+                    key={m.id}
+                    className={`p-2.5 rounded-2xl text-xs leading-relaxed ${
+                      m.fromMe ? 'bg-[#1B4332] text-white ml-8' : 'bg-white text-[#1B4332] border border-[#1B4332]/10 mr-8'
+                    } ${m.isOffer ? 'font-extrabold border border-amber-300/60' : ''}`}
+                  >
+                    {!m.fromMe && m.senderName && (
+                      <p className="text-[10px] font-bold text-[#52796F] mb-0.5">{m.senderName}</p>
+                    )}
+                    {m.text}
+                  </div>
+                ))
+              )}
             </div>
             {activeChatItem.type === 'sale' && (
               <div className="px-4 py-3 border-t border-[#1B4332]/10 bg-[#F5F0E6]/60 space-y-2">
