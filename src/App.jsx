@@ -23,14 +23,11 @@ import {
   Tv,
   Trees,
   Package,
-  BrickWall,
-  DoorOpen,
   Gavel,
   Clock,
   Flag,
   Image as ImageIcon,
   AlertTriangle,
-  Mail,
   Pencil,
   Trash2,
   Maximize2,
@@ -69,6 +66,66 @@ const GEO_DATA = {
   USA: ['New York, NY', 'Los Angeles, CA', 'Chicago, IL', 'Houston, TX', 'Phoenix, AZ', 'Miami, FL', 'Seattle, WA', 'Denver, CO', 'Austin, TX', 'Boston, MA', 'Atlanta, GA'],
   Australia: ['Sydney, NSW', 'Melbourne, VIC', 'Brisbane, QLD', 'Perth, WA', 'Adelaide, SA', 'Canberra, ACT', 'Hobart, TAS'],
 };
+
+const COUNTRY_CURRENCY = {
+  Romania: 'RON',
+  Denmark: 'DKK',
+  Norway: 'NOK',
+  Sweden: 'SEK',
+  Poland: 'PLN',
+  Hungary: 'HUF',
+  Czechia: 'CZK',
+  Switzerland: 'CHF',
+  'United Kingdom': 'GBP',
+  Serbia: 'RSD',
+  Bulgaria: 'BGN',
+  USA: 'USD',
+  Australia: 'AUD',
+  Germany: 'EUR',
+  France: 'EUR',
+  Italy: 'EUR',
+  Spain: 'EUR',
+  Ireland: 'EUR',
+  Austria: 'EUR',
+  Belgium: 'EUR',
+  Finland: 'EUR',
+  Netherlands: 'EUR',
+  Portugal: 'EUR',
+  Greece: 'EUR',
+};
+
+const CURRENCIES = ['EUR', 'RON', 'DKK', 'NOK', 'SEK', 'GBP', 'USD', 'CHF', 'PLN', 'HUF', 'CZK', 'RSD', 'BGN', 'AUD'];
+
+const CURRENCY_SYMBOLS = {
+  EUR: '€',
+  RON: 'lei',
+  DKK: 'kr',
+  NOK: 'kr',
+  SEK: 'kr',
+  GBP: '£',
+  USD: '$',
+  CHF: 'CHF',
+  PLN: 'zł',
+  HUF: 'Ft',
+  CZK: 'Kč',
+  RSD: 'RSD',
+  BGN: 'лв',
+  AUD: 'A$',
+};
+
+function getCurrencyForCountry(country) {
+  return COUNTRY_CURRENCY[country] || 'EUR';
+}
+
+function formatPrice(amount, currency = 'EUR') {
+  const num = Number(amount) || 0;
+  const code = currency || 'EUR';
+  const sym = CURRENCY_SYMBOLS[code] || code;
+  if (['EUR', 'GBP', 'USD', 'AUD'].includes(code)) {
+    return `${sym}${num}`;
+  }
+  return `${num} ${sym}`;
+}
 
 const CATEGORIES = [
   { id: 'building', key: 'buildingMaterials', subs: ['Timber and wood', 'Bricks & blocks', 'Doors & windows', 'Tiles & flooring', 'Tools & hardware'] },
@@ -126,6 +183,8 @@ const BASE_STRINGS = {
   heroSubtitle: 'Buy, sell, donate, or exchange building materials, tools, and everyday goods safely.',
   searchPlaceholder: 'Search timber, windows, furniture, tools...',
   searchBtn: 'Search',
+  allCountries: 'All countries',
+  pickupOnly: 'Personal pickup only',
   postListing: 'Post Listing',
   signIn: 'Sign In',
   signInRegister: 'Sign In / Register',
@@ -146,7 +205,8 @@ const BASE_STRINGS = {
   typeFree: 'Free / Donation',
   typeExchange: 'Exchange',
   typeBid: 'Auction (BID)',
-  startingBidLabel: 'Starting Bid (EUR) *',
+  startingBidLabel: 'Starting Bid *',
+  currencyLabel: 'Currency',
   durationLabel: 'Auction Duration (60 min – 7 days) *',
   unitMinutes: 'Minutes (min 60)',
   unitHours: 'Hours (max 168)',
@@ -158,7 +218,7 @@ const BASE_STRINGS = {
   bidTooLow: 'Your bid must be higher than',
   bidPlaced: 'Bid placed successfully!',
   loginToBid: 'Please sign in or register to place a bid.',
-  priceLabel: 'Price (EUR) *',
+  priceLabel: 'Price *',
   dimensionsLabel: 'Dimensions (optional)',
   countryLabel: 'Country *',
   cityLabel: 'City *',
@@ -193,6 +253,12 @@ const BASE_STRINGS = {
   makeOffer: 'Make an Offer',
   minOfferError: 'Offer must be at least 50% of the original price',
   sendOffer: 'Send Offer',
+  acceptOffer: 'Accept',
+  declineOffer: 'Decline',
+  offerAcceptedLabel: 'Accepted ✅',
+  offerDeclinedLabel: 'Declined ❌',
+  offerAcceptedMsg: 'Offer accepted ✅',
+  offerDeclinedMsg: 'Offer declined ❌',
   sendMessage: 'Send',
   writeMessage: 'Write a message to the seller...',
   offerSent: 'Offer sent to seller!',
@@ -233,7 +299,7 @@ const BASE_STRINGS = {
   detectingLocation: 'Detecting...',
   locationDetected: 'Location detected! You can edit it manually.',
   locationDenied: 'Location unavailable. Please select manually.',
-  personalPickupLabel: 'Personal parcel pickup available',
+  personalPickupLabel: 'Personal parcel pickup',
   personalPickupBadge: 'Personal pickup',
   addToBundle: 'Add to bundle',
   inBundle: 'In bundle',
@@ -267,6 +333,8 @@ const UI_STRINGS = {
     heroSubtitle: 'Cumpără, vinde, donează sau schimbă materiale de construcții, unelte și bunuri în siguranță.',
     searchPlaceholder: 'Caută lemn, ferestre, mobilier, unelte...',
     searchBtn: 'Caută',
+    allCountries: 'Toate țările',
+    pickupOnly: 'Doar ridicare colet personal',
     postListing: 'Postează Anunț',
     signIn: 'Autentificare',
     signInRegister: 'Autentificare / Înregistrare',
@@ -287,7 +355,8 @@ const UI_STRINGS = {
     typeFree: 'Gratis / Donație',
     typeExchange: 'Schimb',
     typeBid: 'Licitație (BID)',
-    startingBidLabel: 'Preț de pornire (EUR) *',
+    startingBidLabel: 'Preț de pornire *',
+    currencyLabel: 'Monedă',
     durationLabel: 'Durata licitației (60 min – 7 zile) *',
     unitMinutes: 'Minute (min 60)',
     unitHours: 'Ore (max 168)',
@@ -299,7 +368,7 @@ const UI_STRINGS = {
     bidTooLow: 'Suma licitată trebuie să fie mai mare de',
     bidPlaced: 'Ofertă plasată cu succes!',
     loginToBid: 'Te rugăm să te autentifici sau să îți faci cont pentru a licita.',
-    priceLabel: 'Preț (EUR) *',
+    priceLabel: 'Preț *',
     dimensionsLabel: 'Dimensiuni (opțional)',
     countryLabel: 'Țară *',
     cityLabel: 'Oraș *',
@@ -334,6 +403,12 @@ const UI_STRINGS = {
     makeOffer: 'Fă o Ofertă',
     minOfferError: 'Oferta trebuie să fie cel puțin 50% din prețul inițial',
     sendOffer: 'Trimite Oferta',
+    acceptOffer: 'Acceptă',
+    declineOffer: 'Refuză',
+    offerAcceptedLabel: 'Acceptată ✅',
+    offerDeclinedLabel: 'Refuzată ❌',
+    offerAcceptedMsg: 'Ofertă acceptată ✅',
+    offerDeclinedMsg: 'Ofertă refuzată ❌',
     sendMessage: 'Trimite',
     writeMessage: 'Scrie un mesaj vânzătorului...',
     offerSent: 'Ofertă trimisă vânzătorului!',
@@ -392,29 +467,17 @@ const UI_STRINGS = {
     marketplace: 'Marktplatz',
     buildingMaterials: 'Baumaterialien',
     freeItems: 'Kostenlos',
-    catFurniture: 'Möbel',
-    catElectronics: 'Elektronik',
-    catGarden: 'Garten & Außenbereich',
-    catFashion: 'Mode & Schuhe',
-    catToys: 'Spielzeug & Kinder',
-    catSports: 'Fahrräder & Sport',
-    catBooks: 'Bücher & Kunst',
-    catOther: 'Sonstiges',
-    heroTitle: 'Gib überschüssigen Materialien & Gegenständen ein zweites Leben.',
-    heroSubtitle: 'Kaufe, verkaufe, spende oder tausche Baumaterialien, Werkzeuge und Alltagsgegenstände sicher.',
     postListing: 'Anzeige aufgeben',
     signIn: 'Anmelden',
     createTitle: 'Anzeige erstellen',
     publishBtn: 'Anzeige veröffentlichen',
+    currencyLabel: 'Währung',
+    acceptOffer: 'Annehmen',
+    declineOffer: 'Ablehnen',
     chatRespectNotice: 'Bitte bleib respektvoll: keine Beleidigungen, Drohungen, Belästigung oder Diskriminierung.',
     detectLocationBtn: 'Land / Stadt erkennen',
     personalPickupLabel: 'Persönliche Paketabholung',
     personalPickupBadge: 'Abholung',
-    addToBundle: 'Zum Paket',
-    inBundle: 'Im Paket',
-    bundleTitle: 'Paket & Versand',
-    singleShippingNote: '1 Versand pro Verkäufer',
-    requestBundle: 'Paket im Chat anfragen',
   },
   no: {
     ...BASE_STRINGS,
@@ -425,15 +488,13 @@ const UI_STRINGS = {
     signIn: 'Logg inn',
     createTitle: 'Opprett annonse',
     publishBtn: 'Publiser annonse',
+    currencyLabel: 'Valuta',
+    acceptOffer: 'Godta',
+    declineOffer: 'Avslå',
     chatRespectNotice: 'Vær høflig: ingen fornærmelser, trusler, trakassering eller diskriminering.',
     detectLocationBtn: 'Oppdag land / by',
     personalPickupLabel: 'Personlig henting av pakke',
     personalPickupBadge: 'Henting',
-    addToBundle: 'Legg i pakke',
-    inBundle: 'I pakke',
-    bundleTitle: 'Pakke & frakt',
-    singleShippingNote: '1 frakt per selger',
-    requestBundle: 'Be om pakke i chat',
   },
   da: {
     ...BASE_STRINGS,
@@ -444,15 +505,13 @@ const UI_STRINGS = {
     signIn: 'Log ind',
     createTitle: 'Opret annonce',
     publishBtn: 'Offentliggør annonce',
+    currencyLabel: 'Valuta',
+    acceptOffer: 'Acceptér',
+    declineOffer: 'Afvis',
     chatRespectNotice: 'Vær respektfuld: ingen fornærmelser, trusler, chikane eller diskrimination.',
     detectLocationBtn: 'Find land / by',
     personalPickupLabel: 'Personlig afhentning af pakke',
     personalPickupBadge: 'Afhentning',
-    addToBundle: 'Læg i pakke',
-    inBundle: 'I pakke',
-    bundleTitle: 'Pakke & fragt',
-    singleShippingNote: '1 fragt pr. sælger',
-    requestBundle: 'Anmod om pakke i chat',
   },
   sv: {
     ...BASE_STRINGS,
@@ -463,15 +522,13 @@ const UI_STRINGS = {
     signIn: 'Logga in',
     createTitle: 'Skapa annons',
     publishBtn: 'Publicera annons',
+    currencyLabel: 'Valuta',
+    acceptOffer: 'Acceptera',
+    declineOffer: 'Avböj',
     chatRespectNotice: 'Håll en respektfull ton: inga förolämpningar, hot, trakasserier eller diskriminering.',
     detectLocationBtn: 'Upptäck land / stad',
     personalPickupLabel: 'Personlig upphämtning av paket',
     personalPickupBadge: 'Upphämtning',
-    addToBundle: 'Lägg i paket',
-    inBundle: 'I paket',
-    bundleTitle: 'Paket & frakt',
-    singleShippingNote: '1 frakt per säljare',
-    requestBundle: 'Begär paket i chatt',
   },
   nl: {
     ...BASE_STRINGS,
@@ -482,15 +539,13 @@ const UI_STRINGS = {
     signIn: 'Inloggen',
     createTitle: 'Advertentie maken',
     publishBtn: 'Advertentie plaatsen',
+    currencyLabel: 'Valuta',
+    acceptOffer: 'Accepteren',
+    declineOffer: 'Weigeren',
     chatRespectNotice: 'Blijf respectvol: geen beledigingen, bedreigingen, intimidatie of discriminatie.',
     detectLocationBtn: 'Land / stad detecteren',
     personalPickupLabel: 'Persoonlijk pakket ophalen',
     personalPickupBadge: 'Ophalen',
-    addToBundle: 'In bundel',
-    inBundle: 'In bundel',
-    bundleTitle: 'Bundel & verzending',
-    singleShippingNote: '1 verzending per verkoper',
-    requestBundle: 'Bundel aanvragen in chat',
   },
   fr: {
     ...BASE_STRINGS,
@@ -501,15 +556,13 @@ const UI_STRINGS = {
     signIn: 'Connexion',
     createTitle: 'Créer une annonce',
     publishBtn: 'Publier l’annonce',
+    currencyLabel: 'Devise',
+    acceptOffer: 'Accepter',
+    declineOffer: 'Refuser',
     chatRespectNotice: 'Merci de rester respectueux : pas d’insultes, menaces, harcèlement ou discrimination.',
     detectLocationBtn: 'Détecter pays / ville',
     personalPickupLabel: 'Retrait de colis en main propre',
     personalPickupBadge: 'Retrait',
-    addToBundle: 'Ajouter au lot',
-    inBundle: 'Dans le lot',
-    bundleTitle: 'Lot & livraison',
-    singleShippingNote: '1 livraison par vendeur',
-    requestBundle: 'Demander le lot dans le chat',
   },
   es: {
     ...BASE_STRINGS,
@@ -520,15 +573,13 @@ const UI_STRINGS = {
     signIn: 'Iniciar sesión',
     createTitle: 'Crear anuncio',
     publishBtn: 'Publicar anuncio',
+    currencyLabel: 'Moneda',
+    acceptOffer: 'Aceptar',
+    declineOffer: 'Rechazar',
     chatRespectNotice: 'Mantén el respeto: sin insultos, amenazas, acoso ni discriminación.',
     detectLocationBtn: 'Detectar país / ciudad',
     personalPickupLabel: 'Recogida personal del paquete',
     personalPickupBadge: 'Recogida',
-    addToBundle: 'Añadir al lote',
-    inBundle: 'En el lote',
-    bundleTitle: 'Lote y envío',
-    singleShippingNote: '1 envío por vendedor',
-    requestBundle: 'Pedir lote en el chat',
   },
   it: {
     ...BASE_STRINGS,
@@ -539,15 +590,13 @@ const UI_STRINGS = {
     signIn: 'Accedi',
     createTitle: 'Crea annuncio',
     publishBtn: 'Pubblica annuncio',
+    currencyLabel: 'Valuta',
+    acceptOffer: 'Accetta',
+    declineOffer: 'Rifiuta',
     chatRespectNotice: 'Mantieni il rispetto: niente insulti, minacce, molestie o discriminazioni.',
     detectLocationBtn: 'Rileva paese / città',
     personalPickupLabel: 'Ritiro personale del pacco',
     personalPickupBadge: 'Ritiro',
-    addToBundle: 'Aggiungi al pacchetto',
-    inBundle: 'Nel pacchetto',
-    bundleTitle: 'Pacchetto e spedizione',
-    singleShippingNote: '1 spedizione per venditore',
-    requestBundle: 'Richiedi pacchetto in chat',
   },
   pt: {
     ...BASE_STRINGS,
@@ -558,15 +607,13 @@ const UI_STRINGS = {
     signIn: 'Entrar',
     createTitle: 'Criar anúncio',
     publishBtn: 'Publicar anúncio',
+    currencyLabel: 'Moeda',
+    acceptOffer: 'Aceitar',
+    declineOffer: 'Recusar',
     chatRespectNotice: 'Mantenha o respeito: sem insultos, ameaças, assédio ou discriminação.',
     detectLocationBtn: 'Detetar país / cidade',
     personalPickupLabel: 'Levantamento pessoal da encomenda',
     personalPickupBadge: 'Levantamento',
-    addToBundle: 'Adicionar ao lote',
-    inBundle: 'No lote',
-    bundleTitle: 'Lote e envio',
-    singleShippingNote: '1 envio por vendedor',
-    requestBundle: 'Pedir lote no chat',
   },
   pl: {
     ...BASE_STRINGS,
@@ -577,15 +624,13 @@ const UI_STRINGS = {
     signIn: 'Zaloguj się',
     createTitle: 'Dodaj ogłoszenie',
     publishBtn: 'Opublikuj ogłoszenie',
+    currencyLabel: 'Waluta',
+    acceptOffer: 'Akceptuj',
+    declineOffer: 'Odrzuć',
     chatRespectNotice: 'Zachowaj szacunek: bez obelg, gróźb, nękania i dyskryminacji.',
     detectLocationBtn: 'Wykryj kraj / miasto',
     personalPickupLabel: 'Odbiór osobisty paczki',
     personalPickupBadge: 'Odbiór',
-    addToBundle: 'Dodaj do zestawu',
-    inBundle: 'W zestawie',
-    bundleTitle: 'Zestaw i wysyłka',
-    singleShippingNote: '1 wysyłka na sprzedawcę',
-    requestBundle: 'Zapytaj o zestaw w czacie',
   },
   bg: {
     ...BASE_STRINGS,
@@ -596,15 +641,13 @@ const UI_STRINGS = {
     signIn: 'Вход',
     createTitle: 'Създай обява',
     publishBtn: 'Публикувай',
+    currencyLabel: 'Валута',
+    acceptOffer: 'Приеми',
+    declineOffer: 'Откажи',
     chatRespectNotice: 'Моля, бъдете учтиви: без обиди, заплахи, тормоз или дискриминация.',
     detectLocationBtn: 'Открий държава / град',
     personalPickupLabel: 'Лично вземане на пратка',
     personalPickupBadge: 'Лично вземане',
-    addToBundle: 'Добави в пакет',
-    inBundle: 'В пакет',
-    bundleTitle: 'Пакет и доставка',
-    singleShippingNote: '1 доставка за продавач',
-    requestBundle: 'Поискай пакет в чата',
   },
   sr: {
     ...BASE_STRINGS,
@@ -615,15 +658,13 @@ const UI_STRINGS = {
     signIn: 'Prijava',
     createTitle: 'Kreiraj oglas',
     publishBtn: 'Objavi oglas',
+    currencyLabel: 'Valuta',
+    acceptOffer: 'Prihvati',
+    declineOffer: 'Odbij',
     chatRespectNotice: 'Budite ljubazni: bez uvreda, pretnji, uznemiravanja ili diskriminacije.',
     detectLocationBtn: 'Otkrivanje države / grada',
     personalPickupLabel: 'Lično preuzimanje paketa',
     personalPickupBadge: 'Preuzimanje',
-    addToBundle: 'Dodaj u paket',
-    inBundle: 'U paketu',
-    bundleTitle: 'Paket i dostava',
-    singleShippingNote: '1 dostava po prodavcu',
-    requestBundle: 'Zatraži paket u četu',
   },
 };
 
@@ -634,12 +675,30 @@ const SUBCATEGORY_TRANSLATIONS = {
     'Doors & windows': 'Uși și ferestre',
     'Tiles & flooring': 'Gresie, faianță și parchet',
     'Tools & hardware': 'Unelte și feronerie',
+    'Tables & chairs': 'Mese și scaune',
+    'Sofas & beds': 'Canapele și paturi',
+    'Wardrobes': 'Dulapuri',
+    'Outdoor furniture': 'Mobilier exterior',
     'Home appliances': 'Electrocasnice',
+    'Lighting': 'Iluminat',
     'Computers & phones': 'Calculatoare și telefoane',
+    'Audio': 'Audio',
+    'Plants & soil': 'Plante și pământ',
+    'Fencing': 'Garduri',
+    'Garden tools': 'Unelte de grădină',
+    'Greenhouses': 'Sere',
     'Clothes': 'Haine',
     'Sneakers & shoes': 'Adidași și încălțăminte',
+    'Bags & accessories': 'Genți și accesorii',
+    'Toys & games': 'Jucării și jocuri',
+    'Baby gear': 'Articole bebeluși',
+    'Kids furniture': 'Mobilier copii',
     'Bicycles': 'Biciclete',
+    'Scooters': 'Trotinete',
+    'Fitness & outdoor': 'Fitness și exterior',
     'Books': 'Cărți',
+    'Paintings & art': 'Tablouri și artă',
+    'Collectibles': 'Colecții',
     'General': 'General',
     'Misc': 'Diverse',
   },
@@ -652,7 +711,8 @@ const INITIAL_LISTINGS = [
     category: 'building',
     subcategory: 'Timber and wood',
     type: 'sale',
-    price: 120,
+    price: 1200,
+    currency: 'NOK',
     condition: 'Good Condition',
     dimensions: '240 x 20 x 4 cm',
     country: 'Norway',
@@ -670,6 +730,7 @@ const INITIAL_LISTINGS = [
     subcategory: 'Bricks & blocks',
     type: 'free',
     price: 0,
+    currency: 'RON',
     condition: 'Used - Fair',
     dimensions: 'Standard',
     country: 'Romania',
@@ -687,6 +748,7 @@ const INITIAL_LISTINGS = [
     subcategory: 'Doors & windows',
     type: 'sale',
     price: 85,
+    currency: 'EUR',
     condition: 'Like New',
     dimensions: '120 x 140 cm',
     country: 'Germany',
@@ -757,6 +819,7 @@ function mapSupabaseListing(row) {
     subcategory: 'General',
     type: row.is_auction ? 'bid' : Number(row.price) === 0 ? 'free' : 'sale',
     price: Number(row.price) || 0,
+    currency: row.currency || 'EUR',
     currentBid: Number(row.price) || 0,
     bidCount: 0,
     endsAt: row.auction_ends_at ? new Date(row.auction_ends_at).getTime() : null,
@@ -798,7 +861,11 @@ export default function App() {
   const [currentView, setCurrentView] = useState('marketplace');
   const [profileTab, setProfileTab] = useState('sells');
   const [language, setLanguage] = useState(() => safeLoad('gogouse_lang', 'en'));
+  const [accountCountry, setAccountCountry] = useState(() => safeLoad('gogouse_account_country', 'Denmark'));
+  const [preferredCurrency, setPreferredCurrency] = useState(() => safeLoad('gogouse_currency', 'DKK'));
   const [searchQuery, setSearchQuery] = useState('');
+  const [countryFilter, setCountryFilter] = useState('all');
+  const [pickupOnly, setPickupOnly] = useState(false);
   const [activeCategory, setActiveCategory] = useState('all');
   const [activeType, setActiveType] = useState('all');
   const [listings, setListings] = useState(() => safeLoad('gogouse_listings', INITIAL_LISTINGS));
@@ -824,11 +891,12 @@ export default function App() {
   const [formDescription, setFormDescription] = useState('');
   const [formType, setFormType] = useState('sale');
   const [formPrice, setFormPrice] = useState('1');
+  const [formCurrency, setFormCurrency] = useState(() => safeLoad('gogouse_currency', 'DKK'));
   const [formCondition, setFormCondition] = useState('Good Condition');
   const [formDimensions, setFormDimensions] = useState('');
-  const [formCountry, setFormCountry] = useState('Norway');
+  const [formCountry, setFormCountry] = useState(() => safeLoad('gogouse_account_country', 'Denmark'));
   const [customCountry, setCustomCountry] = useState('');
-  const [formCity, setFormCity] = useState('Oslo');
+  const [formCity, setFormCity] = useState(() => GEO_DATA[safeLoad('gogouse_account_country', 'Denmark')]?.[0] || 'Copenhagen');
   const [customCity, setCustomCity] = useState('');
   const [formPostalCode, setFormPostalCode] = useState('');
   const [formImage, setFormImage] = useState('');
@@ -870,8 +938,11 @@ export default function App() {
   const [chatInput, setChatInput] = useState('');
   const [offerPrice, setOfferPrice] = useState('');
   const [offerError, setOfferError] = useState('');
+  const [offerDecisions, setOfferDecisions] = useState(() => safeLoad('gogouse_offer_decisions', {}));
 
   useEffect(() => { safeSave('gogouse_lang', language); }, [language]);
+  useEffect(() => { safeSave('gogouse_account_country', accountCountry); }, [accountCountry]);
+  useEffect(() => { safeSave('gogouse_currency', preferredCurrency); }, [preferredCurrency]);
   useEffect(() => { safeSave('gogouse_listings', listings); }, [listings]);
   useEffect(() => { safeSave('gogouse_saved', savedIds); }, [savedIds]);
   useEffect(() => { safeSave('gogouse_liked', likedIds); }, [likedIds]);
@@ -879,6 +950,7 @@ export default function App() {
   useEffect(() => { safeSave('gogouse_user', user); }, [user]);
   useEffect(() => { safeSave('gogouse_chats', chatMessages); }, [chatMessages]);
   useEffect(() => { safeSave('gogouse_reports', reports); }, [reports]);
+  useEffect(() => { safeSave('gogouse_offer_decisions', offerDecisions); }, [offerDecisions]);
 
   useEffect(() => {
     const id = setInterval(() => setNowTick(Date.now()), 30000);
@@ -1012,12 +1084,12 @@ export default function App() {
       const item = listings.find((l) => l.id === id);
       if (!item) return;
       const key = item.user_id || item.seller || 'seller';
-      if (!groups[key]) groups[key] = { sellerKey: key, sellerName: item.seller || 'Seller', items: [], total: 0 };
+      if (!groups[key]) groups[key] = { sellerKey: key, sellerName: item.seller || 'Seller', currency: item.currency || preferredCurrency, items: [], total: 0 };
       groups[key].items.push(item);
       groups[key].total += Number(item.price) || 0;
     });
     return Object.values(groups);
-  }, [bundleIds, listings]);
+  }, [bundleIds, listings, preferredCurrency]);
 
   const toggleBundle = (id) => {
     setBundleIds((prev) => {
@@ -1048,10 +1120,10 @@ export default function App() {
       return;
     }
     const firstItem = group.items[0];
-    const titles = group.items.map((i) => `${i.title} (€${i.price})`).join(', ');
+    const titles = group.items.map((i) => `${i.title} (${formatPrice(i.price, i.currency || group.currency)})`).join(', ');
     setBundleOpen(false);
     openChatForItem(firstItem);
-    setChatInput(`${t.bundleLabel} (${group.items.length} ${t.itemsLabel}): ${titles} — €${group.total} (${t.singleShippingNote})`);
+    setChatInput(`${t.bundleLabel} (${group.items.length} ${t.itemsLabel}): ${titles} — ${formatPrice(group.total, group.currency)} (${t.singleShippingNote})`);
   };
 
   const handleDetectLocation = () => {
@@ -1073,6 +1145,10 @@ export default function App() {
           const matchedCountryKey = Object.keys(GEO_DATA).find((c) => c.toLowerCase() === detectedCountry.toLowerCase());
           if (matchedCountryKey) {
             setFormCountry(matchedCountryKey);
+            setAccountCountry(matchedCountryKey);
+            const nextCur = getCurrencyForCountry(matchedCountryKey);
+            setFormCurrency(nextCur);
+            setPreferredCurrency(nextCur);
             setCustomCountry('');
             const cities = GEO_DATA[matchedCountryKey] || [];
             const matchedCity = cities.find((ct) => ct.toLowerCase() === detectedCity.toLowerCase());
@@ -1132,6 +1208,9 @@ export default function App() {
     setFormTitle('');
     setFormDescription('');
     setFormDimensions('');
+    setFormCountry(accountCountry);
+    setFormCurrency(preferredCurrency || getCurrencyForCountry(accountCountry));
+    setFormCity(GEO_DATA[accountCountry]?.[0] || '__OTHER__');
     setCustomCountry('');
     setCustomCity('');
     setFormPostalCode('');
@@ -1149,6 +1228,7 @@ export default function App() {
     setFormDescription(item.description || '');
     setFormType(item.type || 'sale');
     setFormPrice(String(item.price || 1));
+    setFormCurrency(item.currency || getCurrencyForCountry(item.country));
     setFormCondition(item.condition || 'Good Condition');
     setFormDimensions(item.dimensions || '');
     if (GEO_DATA[item.country]) {
@@ -1202,10 +1282,18 @@ export default function App() {
     return found ? t[found.key] || found.id : catId;
   };
 
+  const availableCountries = useMemo(() => {
+    const set = new Set(Object.keys(GEO_DATA));
+    listings.forEach((l) => { if (l.country) set.add(l.country); });
+    return Array.from(set);
+  }, [listings]);
+
   const filteredListings = useMemo(() => {
     return listings.filter((item) => {
       if (activeCategory !== 'all' && item.category !== activeCategory) return false;
       if (activeType !== 'all' && item.type !== activeType) return false;
+      if (countryFilter !== 'all' && item.country !== countryFilter) return false;
+      if (pickupOnly && !item.personalPickup) return false;
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
         return (
@@ -1217,9 +1305,9 @@ export default function App() {
       }
       return true;
     });
-  }, [listings, activeCategory, activeType, searchQuery]);
+  }, [listings, activeCategory, activeType, countryFilter, pickupOnly, searchQuery]);
 
-  const navigateToMarketplace = () => { setActiveCategory('all'); setActiveType('all'); setCurrentView('marketplace'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const navigateToMarketplace = () => { setActiveCategory('all'); setActiveType('all'); setCountryFilter('all'); setPickupOnly(false); setCurrentView('marketplace'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   const navigateToBuildingMaterials = () => { setActiveCategory('building'); setActiveType('all'); setCurrentView('marketplace'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   const navigateToFreeItems = () => { setActiveCategory('all'); setActiveType('free'); setCurrentView('marketplace'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 
@@ -1296,6 +1384,7 @@ export default function App() {
           subcategory: formSubcategory,
           type: formType,
           price: formType === 'sale' || formType === 'bid' ? Number(formPrice) || 0 : 0,
+          currency: formCurrency || getCurrencyForCountry(finalCountry),
           condition: formCondition,
           dimensions: formDimensions.trim(),
           country: finalCountry,
@@ -1307,7 +1396,7 @@ export default function App() {
         };
         setListings((prev) => prev.map((l) => (l.id === editingListingId ? updated : l)));
         if (updated.user_id && user?.id && updated.user_id === user.id) {
-          supabase.from('listings').update({ title: updated.title, description: updated.description, price: updated.price, category: updated.category, image_url: updated.image || null }).eq('id', updated.id);
+          supabase.from('listings').update({ title: updated.title, description: updated.description, price: updated.price, currency: updated.currency, category: updated.category, image_url: updated.image || null }).eq('id', updated.id);
         }
         resetForm();
         setCurrentView('profile');
@@ -1325,6 +1414,7 @@ export default function App() {
       subcategory: formSubcategory,
       type: formType,
       price: formType === 'sale' || formType === 'bid' ? Number(formPrice) || 0 : 0,
+      currency: formCurrency || getCurrencyForCountry(finalCountry),
       currentBid: formType === 'bid' ? Number(formPrice) || 0 : 0,
       bidCount: 0,
       endsAt: formType === 'bid' ? Date.now() + durationMinutes * 60 * 1000 : null,
@@ -1355,7 +1445,7 @@ export default function App() {
           title: newItem.title,
           description: newItem.description,
           price: newItem.price,
-          currency: 'EUR',
+          currency: newItem.currency || 'EUR',
           category: newItem.category,
           is_auction: newItem.type === 'bid',
           auction_ends_at: newItem.endsAt ? new Date(newItem.endsAt).toISOString() : null,
@@ -1384,7 +1474,8 @@ export default function App() {
     if (!user || !activeBidItem) return;
     const current = activeBidItem.currentBid || activeBidItem.price;
     const val = Number(bidAmount);
-    if (!val || val <= current) return setBidError(`${t.bidTooLow} €${current}.`);
+    const cur = activeBidItem.currency || preferredCurrency;
+    if (!val || val <= current) return setBidError(`${t.bidTooLow} ${formatPrice(current, cur)}.`);
     setListings((prev) => prev.map((l) => (l.id === activeBidItem.id ? { ...l, currentBid: val, bidCount: (l.bidCount || 0) + 1 } : l)));
     setActiveBidItem((prev) => (prev ? { ...prev, currentBid: val, bidCount: (prev.bidCount || 0) + 1 } : null));
     setBidAmount(String(val + 1));
@@ -1461,12 +1552,13 @@ export default function App() {
 
   const handleSendOffer = async (customAmount) => {
     if (!user || !activeChatItem || activeChatItem.type !== 'sale') return;
+    const cur = activeChatItem.currency || preferredCurrency;
     const amount = Number(customAmount !== undefined ? customAmount : offerPrice);
     const minAllowed = Math.ceil(activeChatItem.price * 0.5);
-    if (!amount || amount < minAllowed) return setOfferError(`${t.minOfferError} (€${minAllowed}).`);
+    if (!amount || amount < minAllowed) return setOfferError(`${t.minOfferError} (${formatPrice(minAllowed, cur)}).`);
     setOfferError('');
     const discountPct = Math.round(((activeChatItem.price - amount) / activeChatItem.price) * 100);
-    const offerText = `Offer: €${amount}${discountPct > 0 ? ` (-${discountPct}%)` : ''}`;
+    const offerText = `Offer: ${formatPrice(amount, cur)}${discountPct > 0 ? ` (-${discountPct}%)` : ''}`;
 
     if (!activeChatItem.user_id) {
       setChatMessages((prev) => ({
@@ -1490,6 +1582,31 @@ export default function App() {
     showToast(t.offerSent);
   };
 
+  const handleOfferDecision = async (messageId, decision) => {
+    if (!user || !activeChatItem) return;
+    setOfferDecisions((prev) => ({ ...prev, [messageId]: decision }));
+    const statusText = decision === 'accepted' ? t.offerAcceptedMsg : t.offerDeclinedMsg;
+
+    if (!activeChatItem.user_id) {
+      setChatMessages((prev) => ({
+        ...prev,
+        [activeChatItem.id]: [...(prev[activeChatItem.id] || []), { id: `local-dec-${Date.now()}`, fromMe: true, senderName: user.name, text: statusText, isOffer: false }],
+      }));
+      return showToast(statusText);
+    }
+
+    const { error } = await supabase.from('messages').insert({
+      listing_id: String(activeChatItem.id),
+      sender_id: user.id,
+      sender_name: user.name || 'Member',
+      receiver_id: activeChatItem.user_id,
+      content: statusText,
+      is_offer: false,
+    });
+    if (error) return showToast(`Error: ${error.message}`);
+    showToast(statusText);
+  };
+
   const inputClass = 'w-full px-3.5 py-2.5 rounded-xl bg-white text-[#1B4332] placeholder-[#52796F]/70 border border-[#1B4332]/20 text-sm focus:outline-none focus:ring-2 focus:ring-[#2D6A4F]/40';
 
   const renderCategoryIcon = (catId, className = 'w-5 h-5') => {
@@ -1511,6 +1628,7 @@ export default function App() {
     const isSaved = savedIds.includes(item.id);
     const isInBundle = bundleIds.includes(item.id);
     const owner = isOwner(item);
+    const itemCur = item.currency || getCurrencyForCountry(item.country);
 
     return (
       <div key={item.id} className="bg-white rounded-3xl border border-[#1B4332]/10 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
@@ -1532,7 +1650,11 @@ export default function App() {
             </>
           )}
           <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#1B4332] text-white flex items-center gap-1 shadow">
-            {item.type === 'bid' ? <><Gavel className="w-3 h-3" /> €{item.currentBid || item.price}</> : item.type === 'free' ? t.typeFree : `€${item.price}`}
+            {item.type === 'bid'
+              ? <><Gavel className="w-3 h-3" /> {formatPrice(item.currentBid || item.price, itemCur)}</>
+              : item.type === 'free'
+                ? t.typeFree
+                : formatPrice(item.price, itemCur)}
           </span>
           {item.personalPickup && (
             <span className="absolute bottom-2 left-2 px-2 py-1 rounded-full bg-emerald-700/90 text-white text-[10px] font-bold flex items-center gap-1 shadow">
@@ -1636,9 +1758,31 @@ export default function App() {
               </div>
 
               {(formType === 'sale' || formType === 'bid') && (
-                <div>
-                  <label className="block text-xs font-bold text-[#1B4332] mb-1">{formType === 'bid' ? t.startingBidLabel : t.priceLabel}</label>
-                  <input type="number" min="1" value={formPrice} onChange={(e) => setFormPrice(e.target.value)} className={inputClass} />
+                <div className="grid grid-cols-3 gap-3">
+                  <div className="col-span-2">
+                    <label className="block text-xs font-bold text-[#1B4332] mb-1">{formType === 'bid' ? t.startingBidLabel : t.priceLabel}</label>
+                    <input type="number" min="1" value={formPrice} onChange={(e) => setFormPrice(e.target.value)} className={inputClass} />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-[#1B4332] mb-1">{t.currencyLabel}</label>
+                    <select value={formCurrency} onChange={(e) => setFormCurrency(e.target.value)} className={inputClass}>
+                      {CURRENCIES.map((cur) => <option key={cur} value={cur}>{cur}</option>)}
+                    </select>
+                  </div>
+                </div>
+              )}
+
+              {formType === 'bid' && !editingListingId && (
+                <div className="p-4 rounded-2xl bg-[#F5F0E6]/70 border border-[#1B4332]/15 space-y-2">
+                  <label className="block text-xs font-bold text-[#1B4332]">{t.durationLabel}</label>
+                  <div className="grid grid-cols-2 gap-3">
+                    <input type="number" min={formBidDurationUnit === 'minutes' ? 60 : 1} max={formBidDurationUnit === 'days' ? 7 : formBidDurationUnit === 'hours' ? 168 : 10080} value={formBidDurationValue} onChange={(e) => setFormBidDurationValue(e.target.value)} className={inputClass} />
+                    <select value={formBidDurationUnit} onChange={(e) => setFormBidDurationUnit(e.target.value)} className={inputClass}>
+                      <option value="minutes">{t.unitMinutes}</option>
+                      <option value="hours">{t.unitHours}</option>
+                      <option value="days">{t.unitDays}</option>
+                    </select>
+                  </div>
                 </div>
               )}
 
@@ -1661,7 +1805,22 @@ export default function App() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-[#1B4332] mb-1">{t.countryLabel}</label>
-                  <select value={formCountry} onChange={(e) => { const c = e.target.value; setFormCountry(c); setFormCity(c === '__OTHER__' ? '__OTHER__' : (GEO_DATA[c]?.[0] || '__OTHER__')); setCustomCity(''); }} className={inputClass}>
+                  <select
+                    value={formCountry}
+                    onChange={(e) => {
+                      const c = e.target.value;
+                      setFormCountry(c);
+                      if (c !== '__OTHER__') {
+                        setAccountCountry(c);
+                        const nextCur = getCurrencyForCountry(c);
+                        setFormCurrency(nextCur);
+                        setPreferredCurrency(nextCur);
+                      }
+                      setFormCity(c === '__OTHER__' ? '__OTHER__' : (GEO_DATA[c]?.[0] || '__OTHER__'));
+                      setCustomCity('');
+                    }}
+                    className={inputClass}
+                  >
                     {Object.keys(GEO_DATA).map((country) => <option key={country} value={country}>{country}</option>)}
                     <option value="__OTHER__">{t.otherCountry}</option>
                   </select>
@@ -1697,6 +1856,32 @@ export default function App() {
               <p className="text-xs text-[#52796F]">{user?.email}</p>
             </div>
             <button onClick={navigateToMarketplace} className="text-xs font-bold text-[#52796F]">← {t.backToMarketplace}</button>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 bg-white rounded-2xl border border-[#1B4332]/10 p-4">
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-bold text-[#1B4332]">{t.countryLabel}:</span>
+              <select
+                value={accountCountry}
+                onChange={(e) => {
+                  const c = e.target.value;
+                  setAccountCountry(c);
+                  setPreferredCurrency(getCurrencyForCountry(c));
+                }}
+                className="px-2.5 py-1.5 rounded-lg border border-[#1B4332]/20 text-xs font-bold"
+              >
+                {Object.keys(GEO_DATA).map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-bold text-[#1B4332]">{t.currencyLabel}:</span>
+              <select
+                value={preferredCurrency}
+                onChange={(e) => setPreferredCurrency(e.target.value)}
+                className="px-2.5 py-1.5 rounded-lg border border-[#1B4332]/20 text-xs font-bold"
+              >
+                {CURRENCIES.map((cur) => <option key={cur} value={cur}>{cur}</option>)}
+              </select>
+            </div>
           </div>
           <div className="flex gap-2">
             <button onClick={() => setProfileTab('sells')} className={`px-4 py-2 rounded-xl text-xs font-bold ${profileTab === 'sells' ? 'bg-[#1B4332] text-white' : 'bg-white'}`}>{t.postListing} ({myListings.length})</button>
@@ -1762,7 +1947,7 @@ export default function App() {
           </div>
         </section>
 
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-4">
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-4 space-y-3">
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-10 gap-3">
             {CATEGORIES.map((c) => {
               const isActive = activeCategory === c.id && activeType === 'all';
@@ -1777,6 +1962,33 @@ export default function App() {
               <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${activeType === 'free' ? 'bg-white/15 text-white' : 'bg-emerald-50 text-[#2D6A4F]'}`}><Gift className="w-5 h-5" /></div>
               <span className="text-[11px] font-bold leading-tight">{t.freeItems}</span>
             </button>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                value={countryFilter}
+                onChange={(e) => setCountryFilter(e.target.value)}
+                className="px-3 py-1.5 rounded-xl bg-white border border-[#1B4332]/15 text-xs font-bold text-[#1B4332]"
+              >
+                <option value="all">{t.allCountries}</option>
+                {availableCountries.map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+              <button
+                type="button"
+                onClick={() => setPickupOnly((prev) => !prev)}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition ${
+                  pickupOnly ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-white text-[#1B4332] border-[#1B4332]/15'
+                }`}
+              >
+                <Hand className="w-3.5 h-3.5" /> {t.pickupOnly}
+              </button>
+            </div>
+            {(activeCategory !== 'all' || activeType !== 'all' || countryFilter !== 'all' || pickupOnly) && (
+              <button onClick={navigateToMarketplace} className="text-xs font-bold text-[#52796F] hover:text-[#1B4332] underline">
+                {t.allCategories} ({listings.length})
+              </button>
+            )}
           </div>
         </section>
 
@@ -1809,6 +2021,19 @@ export default function App() {
               <Globe className="w-3.5 h-3.5" />
               <select value={language} onChange={(e) => setLanguage(e.target.value)} className="bg-transparent text-xs font-bold focus:outline-none">
                 {LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
+              </select>
+            </div>
+            <div className="hidden sm:flex items-center bg-[#F5F0E6] rounded-lg px-2 py-1">
+              <select
+                value={preferredCurrency}
+                onChange={(e) => {
+                  setPreferredCurrency(e.target.value);
+                  setFormCurrency(e.target.value);
+                }}
+                className="bg-transparent text-xs font-bold focus:outline-none"
+                title={t.currencyLabel}
+              >
+                {CURRENCIES.map((cur) => <option key={cur} value={cur}>{cur}</option>)}
               </select>
             </div>
             <button onClick={() => setBundleOpen(true)} className="relative inline-flex items-center gap-1 px-2.5 py-2 rounded-xl border border-[#1B4332]/20 text-xs font-bold" title={t.bundleTitle}>
@@ -1850,14 +2075,14 @@ export default function App() {
                       <div key={it.id} className="flex items-center justify-between text-xs bg-white rounded-xl px-3 py-2">
                         <span className="truncate font-semibold">{it.title}</span>
                         <div className="flex items-center gap-2">
-                          <span className="font-bold">€{it.price}</span>
+                          <span className="font-bold">{formatPrice(it.price, it.currency || group.currency)}</span>
                           <button type="button" onClick={() => toggleBundle(it.id)} className="text-red-600 text-[10px] font-bold">{t.removeLabel}</button>
                         </div>
                       </div>
                     ))}
                     <div className="flex items-center justify-between text-xs pt-1 border-t border-[#1B4332]/10">
                       <span>{group.items.length} {t.itemsLabel}</span>
-                      <span className="font-extrabold">€{group.total}</span>
+                      <span className="font-extrabold">{formatPrice(group.total, group.currency)}</span>
                     </div>
                     <button type="button" onClick={() => handleRequestBundle(group)} className="w-full py-2.5 rounded-xl bg-[#1B4332] text-white text-xs font-bold">{t.requestBundle}</button>
                   </div>
@@ -1871,6 +2096,7 @@ export default function App() {
 
       {lightboxImage && (
         <div className="fixed inset-0 z-[60] bg-black/90 flex items-center justify-center p-4" onClick={() => setLightboxImage(null)}>
+          <button onClick={() => setLightboxImage(null)} className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/15 text-white flex items-center justify-center"><X className="w-6 h-6" /></button>
           <img src={lightboxImage.src} alt={lightboxImage.title} className="max-w-full max-h-[90vh] object-contain rounded-2xl" />
         </div>
       )}
@@ -1892,11 +2118,33 @@ export default function App() {
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" onClick={() => setDetailItem(null)}>
           <div className="bg-white rounded-3xl max-w-lg w-full overflow-hidden" onClick={(e) => e.stopPropagation()}>
             <div className="bg-[#1B4332] text-white px-5 py-4 flex items-center justify-between">
-              <p className="text-base font-extrabold truncate">{detailItem.title}</p>
+              <div>
+                <p className="text-base font-extrabold truncate">{detailItem.title}</p>
+                <p className="text-[11px] text-[#F5F0E6]/80">{detailItem.city}, {detailItem.country}{detailItem.postalCode ? ` • ${detailItem.postalCode}` : ''}</p>
+              </div>
               <button onClick={() => setDetailItem(null)}><X className="w-5 h-5" /></button>
             </div>
+            {detailItem.image && (
+              <div onClick={() => setLightboxImage({ src: detailItem.image, title: detailItem.title })} className="relative bg-black/5 cursor-pointer">
+                <img src={detailItem.image} alt={detailItem.title} className="w-full max-h-80 object-contain" />
+                <span className="absolute bottom-2 right-2 px-2 py-1 rounded-lg bg-black/60 text-white text-[10px] font-bold flex items-center gap-1"><Maximize2 className="w-3 h-3" /> {t.tapToZoom}</span>
+              </div>
+            )}
             <div className="p-5 space-y-3 text-xs">
+              <div className="flex flex-wrap gap-2">
+                <span className="px-2.5 py-1 rounded-full bg-[#F5F0E6] font-bold">
+                  {detailItem.type === 'bid'
+                    ? `${formatPrice(detailItem.currentBid || detailItem.price, detailItem.currency || getCurrencyForCountry(detailItem.country))} (BID)`
+                    : detailItem.type === 'free'
+                      ? t.typeFree
+                      : formatPrice(detailItem.price, detailItem.currency || getCurrencyForCountry(detailItem.country))}
+                </span>
+                <span className="px-2.5 py-1 rounded-full bg-[#F5F0E6] font-bold">{translateCondition(detailItem.condition)}</span>
+                {detailItem.dimensions && <span className="px-2.5 py-1 rounded-full bg-[#F5F0E6] font-bold">{detailItem.dimensions}</span>}
+                {detailItem.personalPickup && <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 font-bold">{t.personalPickupBadge}</span>}
+              </div>
               <p className="text-sm">{detailItem.description || t.noDescription}</p>
+              <p className="text-[#52796F]">{t.sellerLabel}: <strong>{detailItem.seller}</strong></p>
               <div className="flex gap-2">
                 <button onClick={() => { const it = detailItem; setDetailItem(null); openChatForItem(it); }} className="flex-1 py-2.5 rounded-xl bg-[#1B4332] text-white font-bold">{t.messageSeller}</button>
                 {detailItem.type === 'sale' && <button onClick={() => toggleBundle(detailItem.id)} className="px-4 py-2.5 rounded-xl bg-[#F5F0E6] font-bold">{bundleIds.includes(detailItem.id) ? t.inBundle : t.addToBundle}</button>}
@@ -1952,7 +2200,24 @@ export default function App() {
                 <p className="text-xs text-center text-[#52796F] py-6">{t.noMessagesYet}</p>
               ) : (
                 (chatMessages[activeChatItem.id] || []).map((m) => (
-                  <div key={m.id} className={`p-2.5 rounded-2xl text-xs ${m.fromMe ? 'bg-[#1B4332] text-white ml-8' : 'bg-white mr-8'}`}>{m.text}</div>
+                  <div key={m.id} className={`p-2.5 rounded-2xl text-xs ${m.fromMe ? 'bg-[#1B4332] text-white ml-8' : 'bg-white mr-8'} ${m.isOffer ? 'font-extrabold border border-amber-300/60' : ''}`}>
+                    {m.text}
+                    {m.isOffer && !offerDecisions[m.id] && (
+                      <div className="flex gap-1.5 mt-2">
+                        <button type="button" onClick={() => handleOfferDecision(m.id, 'accepted')} className="px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-[10px] font-bold">
+                          {t.acceptOffer}
+                        </button>
+                        <button type="button" onClick={() => handleOfferDecision(m.id, 'declined')} className="px-2.5 py-1 rounded-lg bg-red-600 text-white text-[10px] font-bold">
+                          {t.declineOffer}
+                        </button>
+                      </div>
+                    )}
+                    {m.isOffer && offerDecisions[m.id] && (
+                      <p className="text-[10px] font-bold mt-1 opacity-85">
+                        {offerDecisions[m.id] === 'accepted' ? t.offerAcceptedLabel : t.offerDeclinedLabel}
+                      </p>
+                    )}
+                  </div>
                 ))
               )}
             </div>
@@ -1961,7 +2226,8 @@ export default function App() {
                 <div className="flex gap-1.5">
                   {[10, 20, 30].map((pct) => {
                     const discounted = Math.max(Math.ceil(activeChatItem.price * 0.5), Math.round(activeChatItem.price * (1 - pct / 100)));
-                    return <button key={pct} type="button" onClick={() => handleSendOffer(discounted)} className="px-2 py-1 rounded-lg bg-white border text-[10px] font-bold">-{pct}% (€{discounted})</button>;
+                    const cur = activeChatItem.currency || getCurrencyForCountry(activeChatItem.country);
+                    return <button key={pct} type="button" onClick={() => handleSendOffer(discounted)} className="px-2 py-1 rounded-lg bg-white border text-[10px] font-bold">-{pct}% ({formatPrice(discounted, cur)})</button>;
                   })}
                 </div>
                 <div className="flex gap-2">
@@ -1983,7 +2249,7 @@ export default function App() {
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-sm w-full p-6 space-y-4">
             <h3 className="text-lg font-extrabold">{t.confirmAuctionTitle}</h3>
-            <p className="text-xs">{t.auctionConfirmBody} <strong>€{pendingAuctionConfirm.price}</strong>?</p>
+            <p className="text-xs">{t.auctionConfirmBody} <strong>{formatPrice(pendingAuctionConfirm.price, pendingAuctionConfirm.currency)}</strong> {t.forDuration} <strong>{pendingAuctionConfirm.durationLabel}</strong>?</p>
             <div className="flex gap-2">
               <button onClick={() => setPendingAuctionConfirm(null)} className="flex-1 py-2.5 rounded-xl border text-xs font-bold">{t.cancelBtn}</button>
               <button onClick={() => finalizePublish(pendingAuctionConfirm)} className="flex-1 py-2.5 rounded-xl bg-[#1B4332] text-white text-xs font-bold">{t.confirmAuctionBtn}</button>
