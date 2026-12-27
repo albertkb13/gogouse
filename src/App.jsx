@@ -33,6 +33,7 @@ import {
   Mail,
   Info,
 } from 'lucide-react';
+import { supabase } from './lib/supabase';
 
 // --- 1. GEOGRAPHIC DATA (Countries & Major Cities) ---
 const GEO_DATA = {
@@ -116,7 +117,7 @@ const UI_STRINGS = {
     postListing: 'Post Listing',
     signIn: 'Sign In',
     signInRegister: 'Sign In / Register',
-    authDemoNote: 'Demo mode: sign in with email or a provider below to test posting and saving listings.',
+    authDemoNote: 'Sign in with Google or email magic link via Supabase. Local fallback stays available if needed.',
     namePlaceholder: 'Your name (optional)',
     emailPlaceholder: 'Email address',
     continueWithEmail: 'Continue with Email',
@@ -199,7 +200,7 @@ const UI_STRINGS = {
     postListing: 'Postează Anunț',
     signIn: 'Autentificare',
     signInRegister: 'Autentificare / Înregistrare',
-    authDemoNote: 'Mod demo: autentifică-te cu email sau un furnizor de mai jos pentru a testa postarea anunțurilor.',
+    authDemoNote: 'Autentificare prin Supabase (Google sau link pe email). Dacă e nevoie, rămâne și varianta locală.',
     namePlaceholder: 'Numele tău (opțional)',
     emailPlaceholder: 'Adresă de email',
     continueWithEmail: 'Continuă cu Email',
@@ -266,752 +267,6 @@ const UI_STRINGS = {
     viewDetails: 'Detalii',
     safetyNotice: 'Siguranță: Verifică materialele recuperate și electronicele înainte de utilizare. Nu trimite bani în avans în afara platformei.',
     backToMarketplace: 'Înapoi la Piață',
-  },
-  no: {
-    marketplace: 'Markedsplass',
-    buildingMaterials: 'Byggematerialer',
-    freeItems: 'Gratis',
-    catFurniture: 'Møbler',
-    catElectronics: 'Elektronikk',
-    catGarden: 'Hage og utendørs',
-    catOther: 'Annet',
-    heroTitle: 'Gi overskuddsmaterialer og ting et nytt liv.',
-    heroSubtitle: 'Kjøp, selg, gi bort eller bytt byggematerialer, verktøy og hverdagsting trygt.',
-    searchPlaceholder: 'Søk etter treverk, vinduer, møbler, verktøy...',
-    searchBtn: 'Søk',
-    postListing: 'Legg ut annonse',
-    signIn: 'Logg inn',
-    signInRegister: 'Logg inn / Registrer',
-    authDemoNote: 'Demomodus: logg inn med e-post eller en leverandør nedenfor for å teste.',
-    namePlaceholder: 'Ditt navn (valgfritt)',
-    emailPlaceholder: 'E-postadresse',
-    continueWithEmail: 'Fortsett med e-post',
-    myAccount: 'Min konto',
-    createTitle: 'Opprett en annonse',
-    cancelBtn: 'Avbryt',
-    listingTitleLabel: 'Annonsetittel *',
-    descriptionLabel: 'Beskriv varen, materialet eller tilstanden...',
-    typeSale: 'Til salgs',
-    typeFree: 'Gratis / Gis bort',
-    typeExchange: 'Bytte',
-    priceLabel: 'Pris (EUR) *',
-    dimensionsLabel: 'Mål (valgfritt)',
-    countryLabel: 'Land *',
-    cityLabel: 'By *',
-    postalCodeLabel: 'Postnummer (valgfritt)',
-    otherCountry: 'Annet (skriv inn)',
-    customCountryPlaceholder: 'Skriv inn land...',
-    otherCity: 'Annen (skriv inn)',
-    customCityPlaceholder: 'Skriv inn by eller sted...',
-    publishBtn: 'Publiser annonse',
-    noListingsYet: 'Ingen annonser ennå i',
-    postFirstListing: 'Legg ut den første annonsen',
-    allCategories: 'Alle',
-    condNew: 'Ny',
-    condLikeNew: 'Som ny',
-    condGood: 'God stand',
-    condFair: 'Brukt - grei stand',
-    condRepair: 'Trenger reparasjon',
-    terms: 'Vilkår og betingelser',
-    privacy: 'Personvernerklæring (GDPR)',
-    contact: 'Kontakt og juridisk info',
-    subTimber: 'Tømmer og treverk',
-    explore: 'Utforsk',
-    legal: 'Juridisk',
-    footerTagline: 'Internasjonal markedsplass for sirkulærøkonomi.',
-    cookieText: 'Vi bruker nødvendige informasjonskapsler for at GOGOUSE skal fungere. Les vår',
-    acceptAll: 'Godta alle',
-    essentialOnly: 'Kun nødvendige',
-    aiSupport: 'AI-støtte',
-    askPlaceholder: 'Still et spørsmål...',
-  },
-  de: {
-    marketplace: 'Marktplatz',
-    buildingMaterials: 'Baumaterialien',
-    freeItems: 'Gratis',
-    catFurniture: 'Möbel',
-    catElectronics: 'Elektronik',
-    catGarden: 'Garten & Außenbereich',
-    catOther: 'Sonstiges',
-    heroTitle: 'Geben Sie überschüssigen Materialien ein neues Leben.',
-    heroSubtitle: 'Kaufen, verkaufen, verschenken oder tauschen Sie Baumaterialien und Werkzeuge sicher.',
-    searchPlaceholder: 'Suche nach Holz, Fenstern, Möbeln, Werkzeug...',
-    searchBtn: 'Suchen',
-    postListing: 'Anzeige aufgeben',
-    signIn: 'Anmelden',
-    signInRegister: 'Anmelden / Registrieren',
-    authDemoNote: 'Demomodus: Melden Sie sich mit E-Mail oder einem Anbieter an, um zu testen.',
-    namePlaceholder: 'Ihr Name (optional)',
-    emailPlaceholder: 'E-Mail-Adresse',
-    continueWithEmail: 'Weiter mit E-Mail',
-    myAccount: 'Mein Konto',
-    createTitle: 'Anzeige erstellen',
-    cancelBtn: 'Abbrechen',
-    listingTitleLabel: 'Anzeigentitel *',
-    descriptionLabel: 'Beschreiben Sie den Artikel, das Material oder den Zustand...',
-    typeSale: 'Zu verkaufen',
-    typeFree: 'Gratis / Zu verschenken',
-    typeExchange: 'Tausch',
-    priceLabel: 'Preis (EUR) *',
-    dimensionsLabel: 'Maße (optional)',
-    countryLabel: 'Land *',
-    cityLabel: 'Stadt *',
-    postalCodeLabel: 'Postleitzahl (optional)',
-    otherCountry: 'Anderes (manuell)',
-    customCountryPlaceholder: 'Land eingeben...',
-    otherCity: 'Andere (manuell)',
-    customCityPlaceholder: 'Stadt oder Dorf eingeben...',
-    publishBtn: 'Anzeige veröffentlichen',
-    noListingsYet: 'Noch keine Anzeigen in',
-    postFirstListing: 'Erste Anzeige aufgeben',
-    allCategories: 'Alle',
-    condNew: 'Neu',
-    condLikeNew: 'Wie neu',
-    condGood: 'Guter Zustand',
-    condFair: 'Gebraucht',
-    condRepair: 'Reparaturbedürftig',
-    terms: 'AGB',
-    privacy: 'Datenschutz (DSGVO)',
-    contact: 'Kontakt & Impressum',
-    subTimber: 'Bauholz und Holz',
-    explore: 'Entdecken',
-    legal: 'Rechtliches',
-    footerTagline: 'Internationaler Marktplatz für Kreislaufwirtschaft.',
-    cookieText: 'Wir verwenden notwendige Cookies, damit GOGOUSE reibungslos funktioniert. Lesen Sie unsere',
-    acceptAll: 'Alle akzeptieren',
-    essentialOnly: 'Nur notwendige',
-    aiSupport: 'KI-Support',
-    askPlaceholder: 'Frage stellen...',
-  },
-  ie: {
-    marketplace: 'Marketplace (IE)',
-    buildingMaterials: 'Building Materials',
-    freeItems: 'Free Items',
-    catFurniture: 'Furniture',
-    catElectronics: 'Electronics',
-    catGarden: 'Garden & Outdoor',
-    catOther: 'Other',
-    heroTitle: 'Give surplus materials & items another life.',
-    heroSubtitle: 'Buy, sell, donate, or exchange building materials, tools, and everyday goods safely in Ireland & Europe.',
-    searchPlaceholder: 'Search timber, windows, furniture, tools...',
-    searchBtn: 'Search',
-    postListing: 'Post Listing',
-    signIn: 'Sign In',
-    signInRegister: 'Sign In / Register',
-    authDemoNote: 'Demo mode: sign in with email or a provider below to test posting and saving listings.',
-    namePlaceholder: 'Your name (optional)',
-    emailPlaceholder: 'Email address',
-    continueWithEmail: 'Continue with Email',
-    myAccount: 'My Account',
-    createTitle: 'Create a Listing',
-    cancelBtn: 'Cancel',
-    listingTitleLabel: 'Listing Title *',
-    descriptionLabel: 'Describe the item, material, or condition...',
-    typeSale: 'For Sale',
-    typeFree: 'Free / Donation',
-    typeExchange: 'Exchange',
-    priceLabel: 'Price (EUR) *',
-    dimensionsLabel: 'Dimensions (optional)',
-    countryLabel: 'Country *',
-    cityLabel: 'City *',
-    postalCodeLabel: 'Eircode / Postal Code (optional)',
-    otherCountry: 'Other (type manually)',
-    customCountryPlaceholder: 'Type your country...',
-    otherCity: 'Other (type manually)',
-    customCityPlaceholder: 'Type your city or town...',
-    publishBtn: 'Publish Listing',
-    noListingsYet: 'No listings yet in',
-    postFirstListing: 'Post the First Listing',
-    allCategories: 'All',
-    condNew: 'New',
-    condLikeNew: 'Like New',
-    condGood: 'Good Condition',
-    condFair: 'Used - Fair',
-    condRepair: 'Needs Repair',
-    terms: 'Terms & Conditions',
-    privacy: 'Privacy Policy (GDPR)',
-    contact: 'Contact & Legal Notice (Imprint)',
-    subTimber: 'Timber and wood',
-    explore: 'Explore',
-    legal: 'Legal',
-    footerTagline: 'International circular-economy marketplace.',
-    cookieText: 'We use essential cookies and local storage to keep GOGOUSE working smoothly. Read our',
-    acceptAll: 'Accept All',
-    essentialOnly: 'Essential Only',
-    aiSupport: 'AI Support',
-    askPlaceholder: 'Ask a question...',
-  },
-  sr: {
-    marketplace: 'Тржиште',
-    buildingMaterials: 'Грађевински материјали',
-    freeItems: 'Бесплатно',
-    catFurniture: 'Намештај',
-    catElectronics: 'Електроника',
-    catGarden: 'Башта и двориште',
-    catOther: 'Остало',
-    heroTitle: 'Дајте вишку материјала и ствари нови живот.',
-    heroSubtitle: 'Купујте, продајте, поклањајте или мењајте грађевински материјал и алате безбедно.',
-    searchPlaceholder: 'Претражите дрво, прозоре, намештај, алате...',
-    searchBtn: 'Претрага',
-    postListing: 'Постави оглас',
-    signIn: 'Пријава',
-    signInRegister: 'Пријава / Регистрација',
-    authDemoNote: 'Демо режим: пријавите се имејлом или преко провајдера испод да бисте тестирали.',
-    namePlaceholder: 'Ваше име (опционо)',
-    emailPlaceholder: 'Имејл адреса',
-    continueWithEmail: 'Настави са имејлом',
-    myAccount: 'Мој налог',
-    createTitle: 'Направи оглас',
-    cancelBtn: 'Откажи',
-    listingTitleLabel: 'Наслов огласа *',
-    descriptionLabel: 'Опишите предмет, материјал или стање...',
-    typeSale: 'На продају',
-    typeFree: 'Бесплатно / Поклон',
-    typeExchange: 'Замена',
-    priceLabel: 'Цена (EUR) *',
-    dimensionsLabel: 'Димензије (опционо)',
-    countryLabel: 'Држава *',
-    cityLabel: 'Град *',
-    postalCodeLabel: 'Поштански број (опционо)',
-    otherCountry: 'Друго (унесите ручно)',
-    customCountryPlaceholder: 'Унесите државу...',
-    otherCity: 'Друго (унесите ручно)',
-    customCityPlaceholder: 'Унесите град или село...',
-    publishBtn: 'Објави оглас',
-    noListingsYet: 'Још нема огласа у',
-    postFirstListing: 'Поставите први оглас',
-    allCategories: 'Све',
-    condNew: 'Ново',
-    condLikeNew: 'Као ново',
-    condGood: 'Добро стање',
-    condFair: 'Коришћено',
-    condRepair: 'Потребна поправка',
-    terms: 'Услови коришћења',
-    privacy: 'Политика приватности (GDPR)',
-    contact: 'Контакт и правне информације',
-    subTimber: 'Грађа и дрво',
-    explore: 'Истражи',
-    legal: 'Правно',
-    footerTagline: 'Међународно тржиште циркуларне економије.',
-    cookieText: 'Користимо неопходне колачиће да би GOGOUSE радио глатко. Прочитајте нашу',
-    acceptAll: 'Прихвати све',
-    essentialOnly: 'Само неопходни',
-    aiSupport: 'AI Подршка',
-    askPlaceholder: 'Поставите питање...',
-  },
-  bg: {
-    marketplace: 'Пазар',
-    buildingMaterials: 'Строителни материали',
-    freeItems: 'Безплатно',
-    catFurniture: 'Мебели',
-    catElectronics: 'Електроника',
-    catGarden: 'Градина и двор',
-    catOther: 'Други',
-    heroTitle: 'Дайте нов живот на излишните материали и вещи.',
-    heroSubtitle: 'Купувайте, продавайте, дарявайте или разменяйте строителни материали и инструменти безопасно.',
-    searchPlaceholder: 'Търсете дърво, прозорци, мебели, инструменти...',
-    searchBtn: 'Търси',
-    postListing: 'Публикувай обява',
-    signIn: 'Вход',
-    signInRegister: 'Вход / Регистрация',
-    authDemoNote: 'Демо режим: влезте с имейл или доставчик по-долу за тест.',
-    namePlaceholder: 'Вашето име (по избор)',
-    emailPlaceholder: 'Имейл адрес',
-    continueWithEmail: 'Продължи с имейл',
-    myAccount: 'Моят профил',
-    createTitle: 'Създаване на обява',
-    cancelBtn: 'Отказ',
-    listingTitleLabel: 'Заглавие на обявата *',
-    descriptionLabel: 'Опишете артикула, материала или състоянието...',
-    typeSale: 'За продажба',
-    typeFree: 'Безплатно / Дарение',
-    typeExchange: 'Размяна',
-    priceLabel: 'Цена (EUR) *',
-    dimensionsLabel: 'Размери (по избор)',
-    countryLabel: 'Държава *',
-    cityLabel: 'Град *',
-    postalCodeLabel: 'Пощенски код (по избор)',
-    otherCountry: 'Друго (въведете ръчно)',
-    customCountryPlaceholder: 'Въведете държава...',
-    otherCity: 'Друго (въведете ръчно)',
-    customCityPlaceholder: 'Въведете град или село...',
-    publishBtn: 'Публикувай обявата',
-    noListingsYet: 'Все още няма обяви в',
-    postFirstListing: 'Публикувайте първата обява',
-    allCategories: 'Всички',
-    condNew: 'Ново',
-    condLikeNew: 'Като ново',
-    condGood: 'Добро състояние',
-    condFair: 'Употребявано',
-    condRepair: 'За ремонт',
-    terms: 'Общи условия',
-    privacy: 'Поверителност (GDPR)',
-    contact: 'Контакти и правна информация',
-    subTimber: 'Дървен материал',
-    explore: 'Разгледай',
-    legal: 'Правна информация',
-    footerTagline: 'Международен пазар за кръгова икономика.',
-    cookieText: 'Използваме основни бисквитки, за да работи GOGOUSE нормално. Прочетете нашата',
-    acceptAll: 'Приемам всички',
-    essentialOnly: 'Само основни',
-    aiSupport: 'AI Поддръжка',
-    askPlaceholder: 'Задайте въпрос...',
-  },
-  fr: {
-    marketplace: 'Place de marché',
-    buildingMaterials: 'Matériaux de construction',
-    freeItems: 'Gratuit',
-    catFurniture: 'Meubles',
-    catElectronics: 'Électronique',
-    catGarden: 'Jardin & Extérieur',
-    catOther: 'Autre',
-    heroTitle: 'Donnez une seconde vie aux matériaux et objets.',
-    heroSubtitle: 'Achetez, vendez, donnez ou échangez des matériaux et outils en toute sécurité.',
-    searchPlaceholder: 'Rechercher bois, fenêtres, meubles, outils...',
-    searchBtn: 'Rechercher',
-    postListing: 'Publier',
-    signIn: 'Connexion',
-    signInRegister: 'Connexion / Inscription',
-    authDemoNote: 'Mode démo : connectez-vous avec un e-mail ou un fournisseur ci-dessous.',
-    namePlaceholder: 'Votre nom (optionnel)',
-    emailPlaceholder: 'Adresse e-mail',
-    continueWithEmail: 'Continuer avec E-mail',
-    createTitle: 'Créer une annonce',
-    cancelBtn: 'Annuler',
-    listingTitleLabel: 'Titre de l’annonce *',
-    descriptionLabel: 'Décrivez l’article, le matériau ou l’état...',
-    typeSale: 'À vendre',
-    typeFree: 'Gratuit / Don',
-    typeExchange: 'Échange',
-    priceLabel: 'Prix (EUR) *',
-    dimensionsLabel: 'Dimensions (optionnel)',
-    countryLabel: 'Pays *',
-    cityLabel: 'Ville *',
-    postalCodeLabel: 'Code postal (optionnel)',
-    otherCountry: 'Autre (saisir)',
-    customCountryPlaceholder: 'Votre pays...',
-    otherCity: 'Autre (saisir)',
-    customCityPlaceholder: 'Votre ville ou village...',
-    publishBtn: 'Publier l’annonce',
-    noListingsYet: 'Aucune annonce pour le moment dans',
-    postFirstListing: 'Publier la première annonce',
-    allCategories: 'Tout',
-    condNew: 'Neuf',
-    condLikeNew: 'Comme neuf',
-    condGood: 'Bon état',
-    condFair: 'Correct',
-    condRepair: 'À réparer',
-    terms: 'Conditions générales',
-    privacy: 'Confidentialité (RGPD)',
-    contact: 'Contact & Mentions légales',
-    subTimber: 'Bois et charpente',
-    explore: 'Explorer',
-    legal: 'Légal',
-    footerTagline: 'Place de marché internationale d’économie circulaire.',
-    cookieText: 'Nous utilisons des cookies essentiels pour le bon fonctionnement de GOGOUSE. Lire notre',
-    acceptAll: 'Tout accepter',
-    essentialOnly: 'Essentiels uniquement',
-    aiSupport: 'Support IA',
-    askPlaceholder: 'Poser une question...',
-  },
-  es: {
-    marketplace: 'Mercado',
-    buildingMaterials: 'Materiales de construcción',
-    freeItems: 'Gratis',
-    catFurniture: 'Muebles',
-    catElectronics: 'Electrónica',
-    catGarden: 'Jardín y Exterior',
-    catOther: 'Otros',
-    heroTitle: 'Dale otra vida a los materiales y objetos.',
-    heroSubtitle: 'Compra, vende, dona o intercambia materiales de construcción y herramientas.',
-    searchPlaceholder: 'Buscar madera, ventanas, muebles, herramientas...',
-    searchBtn: 'Buscar',
-    postListing: 'Publicar',
-    signIn: 'Iniciar sesión',
-    signInRegister: 'Iniciar sesión / Registro',
-    authDemoNote: 'Modo demo: inicia sesión con correo o proveedor abajo.',
-    namePlaceholder: 'Tu nombre (opcional)',
-    emailPlaceholder: 'Correo electrónico',
-    continueWithEmail: 'Continuar con Correo',
-    createTitle: 'Crear un anuncio',
-    cancelBtn: 'Cancelar',
-    listingTitleLabel: 'Título del anuncio *',
-    descriptionLabel: 'Describe el artículo, material o estado...',
-    typeSale: 'En venta',
-    typeFree: 'Gratis / Donación',
-    typeExchange: 'Intercambio',
-    priceLabel: 'Precio (EUR) *',
-    dimensionsLabel: 'Dimensiones (opcional)',
-    countryLabel: 'País *',
-    cityLabel: 'Ciudad *',
-    postalCodeLabel: 'Código postal (opcional)',
-    otherCountry: 'Otro (escribir)',
-    customCountryPlaceholder: 'Tu país...',
-    otherCity: 'Otra (escribir)',
-    customCityPlaceholder: 'Tu ciudad o pueblo...',
-    publishBtn: 'Publicar anuncio',
-    noListingsYet: 'Aún no hay anuncios en',
-    postFirstListing: 'Publicar el primer anuncio',
-    allCategories: 'Todo',
-    condNew: 'Nuevo',
-    condLikeNew: 'Como nuevo',
-    condGood: 'Buen estado',
-    condFair: 'Usado',
-    condRepair: 'Para reparar',
-    terms: 'Términos y condiciones',
-    privacy: 'Privacidad (RGPD)',
-    contact: 'Contacto y aviso legal',
-    subTimber: 'Madera',
-    explore: 'Explorar',
-    legal: 'Legal',
-    footerTagline: 'Mercado internacional de economía circular.',
-    cookieText: 'Usamos cookies esenciales para que GOGOUSE funcione correctamente. Lee nuestra',
-    acceptAll: 'Aceptar todas',
-    essentialOnly: 'Solo esenciales',
-    aiSupport: 'Soporte IA',
-    askPlaceholder: 'Haz una pregunta...',
-  },
-  it: {
-    marketplace: 'Mercato',
-    buildingMaterials: 'Materiali edili',
-    freeItems: 'Gratis',
-    catFurniture: 'Mobili',
-    catElectronics: 'Elettronica',
-    catGarden: 'Giardino e Esterni',
-    catOther: 'Altro',
-    heroTitle: 'Dai una seconda vita a materiali e oggetti.',
-    heroSubtitle: 'Compra, vendi, dona o scambia materiali edili e attrezzi in sicurezza.',
-    searchPlaceholder: 'Cerca legno, finestre, mobili, attrezzi...',
-    searchBtn: 'Cerca',
-    postListing: 'Pubblica',
-    signIn: 'Accedi',
-    signInRegister: 'Accedi / Registrati',
-    authDemoNote: 'Modalità demo: accedi con email o provider sotto.',
-    namePlaceholder: 'Il tuo nome (opzionale)',
-    emailPlaceholder: 'Indirizzo email',
-    continueWithEmail: 'Continua con Email',
-    createTitle: 'Crea un annuncio',
-    cancelBtn: 'Annulla',
-    listingTitleLabel: 'Titolo annuncio *',
-    descriptionLabel: 'Descrivi l’articolo, il materiale o lo stato...',
-    typeSale: 'In vendita',
-    typeFree: 'Gratis / Donazione',
-    typeExchange: 'Scambio',
-    priceLabel: 'Prezzo (EUR) *',
-    dimensionsLabel: 'Dimensioni (opzionale)',
-    countryLabel: 'Paese *',
-    cityLabel: 'Città *',
-    postalCodeLabel: 'CAP (opzionale)',
-    otherCountry: 'Altro (scrivi)',
-    customCountryPlaceholder: 'Il tuo paese...',
-    otherCity: 'Altra (scrivi)',
-    customCityPlaceholder: 'La tua città...',
-    publishBtn: 'Pubblica annuncio',
-    noListingsYet: 'Nessun annuncio ancora in',
-    postFirstListing: 'Pubblica il primo annuncio',
-    allCategories: 'Tutto',
-    condNew: 'Nuovo',
-    condLikeNew: 'Come nuovo',
-    condGood: 'Buone condizioni',
-    condFair: 'Usato',
-    condRepair: 'Da riparare',
-    terms: 'Termini e condizioni',
-    privacy: 'Privacy (GDPR)',
-    contact: 'Contatti e note legali',
-    subTimber: 'Legname e legno',
-    explore: 'Esplora',
-    legal: 'Legale',
-    footerTagline: 'Mercato internazionale di economia circolare.',
-    cookieText: 'Usiamo cookie essenziali per il funzionamento di GOGOUSE. Leggi la nostra',
-    acceptAll: 'Accetta tutto',
-    essentialOnly: 'Solo essenziali',
-    aiSupport: 'Supporto IA',
-    askPlaceholder: 'Fai una domanda...',
-  },
-  pt: {
-    marketplace: 'Mercado',
-    buildingMaterials: 'Materiais de construção',
-    freeItems: 'Grátis',
-    catFurniture: 'Móveis',
-    catElectronics: 'Eletrónica',
-    catGarden: 'Jardim e Exterior',
-    catOther: 'Outros',
-    heroTitle: 'Dê uma nova vida aos materiais e objetos.',
-    heroSubtitle: 'Compre, venda, doe ou troque materiais de construção e ferramentas com segurança.',
-    searchPlaceholder: 'Procurar madeira, janelas, móveis, ferramentas...',
-    searchBtn: 'Pesquisar',
-    postListing: 'Publicar',
-    signIn: 'Entrar',
-    signInRegister: 'Entrar / Registar',
-    authDemoNote: 'Modo demo: entre com email ou fornecedor abaixo.',
-    namePlaceholder: 'Seu nome (opcional)',
-    emailPlaceholder: 'Endereço de email',
-    continueWithEmail: 'Continuar com Email',
-    createTitle: 'Criar anúncio',
-    cancelBtn: 'Cancelar',
-    listingTitleLabel: 'Título do anúncio *',
-    descriptionLabel: 'Descreva o artigo, material ou estado...',
-    typeSale: 'Para venda',
-    typeFree: 'Grátis / Doação',
-    typeExchange: 'Troca',
-    priceLabel: 'Preço (EUR) *',
-    dimensionsLabel: 'Dimensões (opcional)',
-    countryLabel: 'País *',
-    cityLabel: 'Cidade *',
-    postalCodeLabel: 'Código postal (opcional)',
-    otherCountry: 'Outro (digitar)',
-    customCountryPlaceholder: 'Seu país...',
-    otherCity: 'Outra (digitar)',
-    customCityPlaceholder: 'Sua cidade...',
-    publishBtn: 'Publicar anúncio',
-    noListingsYet: 'Ainda não há anúncios em',
-    postFirstListing: 'Publicar o primeiro anúncio',
-    allCategories: 'Tudo',
-    condNew: 'Novo',
-    condLikeNew: 'Como novo',
-    condGood: 'Bom estado',
-    condFair: 'Usado',
-    condRepair: 'Para reparar',
-    terms: 'Termos e condições',
-    privacy: 'Privacidade (RGPD)',
-    contact: 'Contacto e aviso legal',
-    subTimber: 'Madeira',
-    explore: 'Explorar',
-    legal: 'Legal',
-    footerTagline: 'Mercado internacional de economia circular.',
-    cookieText: 'Usamos cookies essenciais para manter o GOGOUSE a funcionar. Leia a nossa',
-    acceptAll: 'Aceitar todos',
-    essentialOnly: 'Apenas essenciais',
-    aiSupport: 'Suporte IA',
-    askPlaceholder: 'Faça uma pergunta...',
-  },
-  nl: {
-    marketplace: 'Marktplaats',
-    buildingMaterials: 'Bouwmaterialen',
-    freeItems: 'Gratis',
-    catFurniture: 'Meubels',
-    catElectronics: 'Elektronica',
-    catGarden: 'Tuin & Buiten',
-    catOther: 'Overig',
-    heroTitle: 'Geef overtollige materialen en spullen een nieuw leven.',
-    heroSubtitle: 'Koop, verkoop, geef weg of ruil bouwmaterialen en gereedschap veilig.',
-    searchPlaceholder: 'Zoek hout, ramen, meubels, gereedschap...',
-    searchBtn: 'Zoeken',
-    postListing: 'Plaatsen',
-    signIn: 'Inloggen',
-    signInRegister: 'Inloggen / Registreren',
-    authDemoNote: 'Demomodus: log in met e-mail of een provider hieronder.',
-    namePlaceholder: 'Uw naam (optioneel)',
-    emailPlaceholder: 'E-mailadres',
-    continueWithEmail: 'Doorgaan met e-mail',
-    createTitle: 'Advertentie maken',
-    cancelBtn: 'Annuleren',
-    listingTitleLabel: 'Titel *',
-    descriptionLabel: 'Beschrijf het artikel, materiaal of de staat...',
-    typeSale: 'Te koop',
-    typeFree: 'Gratis / Donatie',
-    typeExchange: 'Ruilen',
-    priceLabel: 'Prijs (EUR) *',
-    dimensionsLabel: 'Afmetingen (optioneel)',
-    countryLabel: 'Land *',
-    cityLabel: 'Stad *',
-    postalCodeLabel: 'Postcode (optioneel)',
-    otherCountry: 'Anders (typen)',
-    customCountryPlaceholder: 'Uw land...',
-    otherCity: 'Anders (typen)',
-    customCityPlaceholder: 'Uw stad of dorp...',
-    publishBtn: 'Plaats advertentie',
-    noListingsYet: 'Nog geen advertenties in',
-    postFirstListing: 'Plaats de eerste advertentie',
-    allCategories: 'Alles',
-    condNew: 'Nieuw',
-    condLikeNew: 'Als nieuw',
-    condGood: 'Goede staat',
-    condFair: 'Gebruikt',
-    condRepair: 'Te repareren',
-    terms: 'Algemene voorwaarden',
-    privacy: 'Privacybeleid (AVG)',
-    contact: 'Contact & colofon',
-    subTimber: 'Hout en timmerhout',
-    explore: 'Ontdekken',
-    legal: 'Juridisch',
-    footerTagline: 'Internationale marktplaats voor circulaire economie.',
-    cookieText: 'We gebruiken essentiële cookies om GOGOUSE goed te laten werken. Lees ons',
-    acceptAll: 'Alles accepteren',
-    essentialOnly: 'Alleen essentieel',
-    aiSupport: 'AI-ondersteuning',
-    askPlaceholder: 'Stel een vraag...',
-  },
-  sv: {
-    marketplace: 'Marknadsplats',
-    buildingMaterials: 'Byggmaterial',
-    freeItems: 'Gratis',
-    catFurniture: 'Möbler',
-    catElectronics: 'Elektronik',
-    catGarden: 'Trädgård & Utomhus',
-    catOther: 'Övrigt',
-    heroTitle: 'Ge överblivet material och saker ett nytt liv.',
-    heroSubtitle: 'Köp, sälj, skänk eller byt byggmaterial och verktyg tryggt.',
-    searchPlaceholder: 'Sök virke, fönster, möbler, verktyg...',
-    searchBtn: 'Sök',
-    postListing: 'Lägg upp',
-    signIn: 'Logga in',
-    signInRegister: 'Logga in / Registrera',
-    authDemoNote: 'Demoläge: logga in med e-post eller leverantör nedan.',
-    namePlaceholder: 'Ditt namn (valfritt)',
-    emailPlaceholder: 'E-postadress',
-    continueWithEmail: 'Fortsätt med e-post',
-    createTitle: 'Skapa annons',
-    cancelBtn: 'Avbryt',
-    listingTitleLabel: 'Annonsrubrik *',
-    descriptionLabel: 'Beskriv varan, materialet eller skicket...',
-    typeSale: 'Till salu',
-    typeFree: 'Gratis / Bortskänkes',
-    typeExchange: 'Bytes',
-    priceLabel: 'Pris (EUR) *',
-    dimensionsLabel: 'Mått (valfritt)',
-    countryLabel: 'Land *',
-    cityLabel: 'Stad *',
-    postalCodeLabel: 'Postnummer (valfritt)',
-    otherCountry: 'Annat (skriv in)',
-    customCountryPlaceholder: 'Ditt land...',
-    otherCity: 'Annan (skriv in)',
-    customCityPlaceholder: 'Din stad...',
-    publishBtn: 'Publicera annons',
-    noListingsYet: 'Inga annonser ännu i',
-    postFirstListing: 'Lägg upp första annonsen',
-    allCategories: 'Alla',
-    condNew: 'Ny',
-    condLikeNew: 'Som ny',
-    condGood: 'Bra skick',
-    condFair: 'Begagnad',
-    condRepair: 'Behöver lagas',
-    terms: 'Villkor',
-    privacy: 'Integritetspolicy (GDPR)',
-    contact: 'Kontakt & juridisk info',
-    subTimber: 'Virke och trä',
-    explore: 'Utforska',
-    legal: 'Juridiskt',
-    footerTagline: 'Internationell marknadsplats för cirkulär ekonomi.',
-    cookieText: 'Vi använder nödvändiga cookies för att GOGOUSE ska fungera. Läs vår',
-    acceptAll: 'Acceptera alla',
-    essentialOnly: 'Endast nödvändiga',
-    aiSupport: 'AI-support',
-    askPlaceholder: 'Ställ en fråga...',
-  },
-  da: {
-    marketplace: 'Markedsplads',
-    buildingMaterials: 'Byggematerialer',
-    freeItems: 'Gratis',
-    catFurniture: 'Møbler',
-    catElectronics: 'Elektronik',
-    catGarden: 'Have & Udendørs',
-    catOther: 'Andet',
-    heroTitle: 'Giv overskudsmaterialer og ting et nyt liv.',
-    heroSubtitle: 'Køb, sælg, giv væk eller byt byggematerialer og værktøj sikkert.',
-    searchPlaceholder: 'Søg efter træ, vinduer, møbler, værktøj...',
-    searchBtn: 'Søg',
-    postListing: 'Opret',
-    signIn: 'Log ind',
-    signInRegister: 'Log ind / Opret konto',
-    authDemoNote: 'Demotilstand: log ind med e-mail eller udbyder nedenfor.',
-    namePlaceholder: 'Dit navn (valgfrit)',
-    emailPlaceholder: 'E-mailadresse',
-    continueWithEmail: 'Fortsæt med e-mail',
-    createTitle: 'Opret en annonce',
-    cancelBtn: 'Annuller',
-    listingTitleLabel: 'Annoncetitel *',
-    descriptionLabel: 'Beskriv varen, materialet eller standen...',
-    typeSale: 'Til salg',
-    typeFree: 'Gratis / Giv væk',
-    typeExchange: 'Bytte',
-    priceLabel: 'Pris (EUR) *',
-    dimensionsLabel: 'Mål (valgfrit)',
-    countryLabel: 'Land *',
-    cityLabel: 'By *',
-    postalCodeLabel: 'Postnummer (valgfrit)',
-    otherCountry: 'Andet (indtast)',
-    customCountryPlaceholder: 'Dit land...',
-    otherCity: 'Anden (indtast)',
-    customCityPlaceholder: 'Din by...',
-    publishBtn: 'Udgiv annonce',
-    noListingsYet: 'Ingen annoncer endnu i',
-    postFirstListing: 'Opret den første annonce',
-    allCategories: 'Alle',
-    condNew: 'Ny',
-    condLikeNew: 'Som ny',
-    condGood: 'God stand',
-    condFair: 'Brugt',
-    condRepair: 'Trænger til reparation',
-    terms: 'Vilkår og betingelser',
-    privacy: 'Privatlivspolitik (GDPR)',
-    contact: 'Kontakt og juridisk info',
-    subTimber: 'Tømmer og træ',
-    explore: 'Udforsk',
-    legal: 'Juridisk',
-    footerTagline: 'International markedsplads for cirkulær økonomi.',
-    cookieText: 'Vi bruger nødvendige cookies for at GOGOUSE fungerer. Læs vores',
-    acceptAll: 'Accepter alle',
-    essentialOnly: 'Kun nødvendige',
-    aiSupport: 'AI-support',
-    askPlaceholder: 'Stil et spørgsmål...',
-  },
-  pl: {
-    marketplace: 'Rynek',
-    buildingMaterials: 'Materiały budowlane',
-    freeItems: 'Za darmo',
-    catFurniture: 'Meble',
-    catElectronics: 'Elektronika',
-    catGarden: 'Ogród i Zewnątrz',
-    catOther: 'Inne',
-    heroTitle: 'Daj nadwyżkom materiałów i przedmiotom nowe życie.',
-    heroSubtitle: 'Kupuj, sprzedawaj, oddawaj lub wymieniaj materiały budowlane i narzędzia.',
-    searchPlaceholder: 'Szukaj drewna, okien, mebli, narzędzi...',
-    searchBtn: 'Szukaj',
-    postListing: 'Dodaj',
-    signIn: 'Zaloguj się',
-    signInRegister: 'Zaloguj się / Zarejestruj',
-    authDemoNote: 'Tryb demo: zaloguj się e-mailem lub przez dostawcę poniżej.',
-    namePlaceholder: 'Twoje imię (opcjonalnie)',
-    emailPlaceholder: 'Adres e-mail',
-    continueWithEmail: 'Kontynuuj z e-mailem',
-    createTitle: 'Utwórz ogłoszenie',
-    cancelBtn: 'Anuluj',
-    listingTitleLabel: 'Tytuł ogłoszenia *',
-    descriptionLabel: 'Opisz przedmiot, materiał lub stan...',
-    typeSale: 'Na sprzedaż',
-    typeFree: 'Za darmo / Oddam',
-    typeExchange: 'Wymiana',
-    priceLabel: 'Cena (EUR) *',
-    dimensionsLabel: 'Wymiary (opcjonalnie)',
-    countryLabel: 'Kraj *',
-    cityLabel: 'Miasto *',
-    postalCodeLabel: 'Kod pocztowy (opcjonalnie)',
-    otherCountry: 'Inny (wpisz)',
-    customCountryPlaceholder: 'Twój kraj...',
-    otherCity: 'Inne (wpisz)',
-    customCityPlaceholder: 'Twoje miasto...',
-    publishBtn: 'Opublikuj ogłoszenie',
-    noListingsYet: 'Brak ogłoszeń w',
-    postFirstListing: 'Dodaj pierwsze ogłoszenie',
-    allCategories: 'Wszystko',
-    condNew: 'Nowe',
-    condLikeNew: 'Jak nowe',
-    condGood: 'Dobry stan',
-    condFair: 'Używane',
-    condRepair: 'Do naprawy',
-    terms: 'Regulamin',
-    privacy: 'Polityka prywatności (RODO)',
-    contact: 'Kontakt i informacje prawne',
-    subTimber: 'Drewno i tarcica',
-    explore: 'Odkrywaj',
-    legal: 'Prawo',
-    footerTagline: 'Międzynarodowy rynek gospodarki obiegu zamkniętego.',
-    cookieText: 'Używamy niezbędnych plików cookie, aby GOGOUSE działał sprawnie. Przeczytaj naszą',
-    acceptAll: 'Akceptuj wszystkie',
-    essentialOnly: 'Tylko niezbędne',
-    aiSupport: 'Wsparcie AI',
-    askPlaceholder: 'Zadaj pytanie...',
   },
 };
 
@@ -1086,6 +341,31 @@ function safeSave(key, value) {
   }
 }
 
+function mapSupabaseListing(row) {
+  return {
+    id: row.id,
+    user_id: row.user_id,
+    title: row.title || 'Listing',
+    category: row.category || 'building',
+    subcategory: 'General',
+    type: row.is_auction ? 'bid' : Number(row.price) === 0 ? 'free' : 'sale',
+    price: Number(row.price) || 0,
+    currentBid: Number(row.price) || 0,
+    bidCount: 0,
+    endsAt: row.auction_ends_at ? new Date(row.auction_ends_at).getTime() : null,
+    durationLabel: row.is_auction ? 'Auction' : '',
+    condition: 'Good Condition',
+    dimensions: '',
+    country: 'Europe',
+    city: 'Online',
+    postalCode: '',
+    description: row.description || '',
+    image: row.image_url || '',
+    likes: 0,
+    seller: 'Verified Member',
+  };
+}
+
 function GogouseLogo({ light = false, showSlogan = false }) {
   return (
     <div className="flex items-center gap-2">
@@ -1119,6 +399,7 @@ export default function App() {
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authEmail, setAuthEmail] = useState('');
   const [authName, setAuthName] = useState('');
+  const [authLoading, setAuthLoading] = useState(false);
   const [toast, setToast] = useState(null);
   const [nowTick, setNowTick] = useState(() => Date.now());
 
@@ -1198,6 +479,59 @@ export default function App() {
   useEffect(() => {
     const id = setInterval(() => setNowTick(Date.now()), 30000);
     return () => clearInterval(id);
+  }, []);
+
+  // Sync Supabase Auth session
+  useEffect(() => {
+    let mounted = true;
+
+    const mapSessionUser = (sessionUser) => {
+      if (!sessionUser) return null;
+      const meta = sessionUser.user_metadata || {};
+      return {
+        id: sessionUser.id,
+        name: meta.full_name || meta.name || (sessionUser.email ? sessionUser.email.split('@')[0] : 'Member'),
+        email: sessionUser.email || '',
+        provider: sessionUser.app_metadata?.provider || 'supabase',
+      };
+    };
+
+    supabase.auth.getSession().then(({ data }) => {
+      if (mounted && data?.session?.user) {
+        setUser(mapSessionUser(data.session.user));
+      }
+    });
+
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!mounted) return;
+      setUser(session?.user ? mapSessionUser(session.user) : null);
+    });
+
+    return () => {
+      mounted = false;
+      listener?.subscription?.unsubscribe();
+    };
+  }, []);
+
+  // Load real listings from Supabase public.listings
+  useEffect(() => {
+    let mounted = true;
+    supabase
+      .from('listings')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .then(({ data, error }) => {
+        if (!mounted || error || !Array.isArray(data) || data.length === 0) return;
+        const dbItems = data.map(mapSupabaseListing);
+        setListings((prev) => {
+          const dbIds = new Set(dbItems.map((i) => i.id));
+          const localOnly = prev.filter((i) => !dbIds.has(i.id) && String(i.id).startsWith('l-'));
+          return [...dbItems, ...localOnly];
+        });
+      });
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   const t = { ...UI_STRINGS.en, ...(UI_STRINGS[language] || {}) };
@@ -1284,11 +618,53 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleLogin = (provider = 'Email') => {
-    const name = authName.trim() || (provider === 'Email' ? authEmail.split('@')[0] || 'User' : `${provider} User`);
-    setUser({ name, email: authEmail || `user@${provider.toLowerCase()}.demo`, provider });
-    setAuthModalOpen(false);
-    showToast(`Signed in with ${provider}!`);
+  const handleOAuthLogin = async (provider) => {
+    setAuthLoading(true);
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: provider.toLowerCase(),
+        options: { redirectTo: window.location.origin },
+      });
+      if (error) {
+        showToast(`${provider} login needs activation in Supabase: ${error.message}`);
+      }
+    } catch {
+      showToast(`Could not start ${provider} sign-in.`);
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const handleEmailLogin = async () => {
+    const email = authEmail.trim();
+    if (!email) {
+      showToast('Enter an email address first.');
+      return;
+    }
+    setAuthLoading(true);
+    try {
+      const { error } = await supabase.auth.signInWithOtp({
+        email,
+        options: {
+          emailRedirectTo: window.location.origin,
+          data: authName.trim() ? { full_name: authName.trim() } : undefined,
+        },
+      });
+      if (error) {
+        showToast(`Email login error: ${error.message}`);
+        return;
+      }
+      setAuthModalOpen(false);
+      showToast(`Magic sign-in link sent to ${email}!`);
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const handleSignOut = async () => {
+    await supabase.auth.signOut();
+    setUser(null);
+    showToast('Signed out.');
   };
 
   const handlePublish = (e) => {
@@ -1347,8 +723,28 @@ export default function App() {
     finalizePublish(newItem);
   };
 
-  const finalizePublish = (newItem) => {
-    setListings((prev) => [newItem, ...prev]);
+  const finalizePublish = async (newItem) => {
+    let savedItem = newItem;
+
+    if (user?.id) {
+      const payload = {
+        user_id: user.id,
+        title: newItem.title,
+        description: newItem.description,
+        price: newItem.price,
+        currency: 'EUR',
+        category: newItem.category,
+        is_auction: newItem.type === 'bid',
+        auction_ends_at: newItem.endsAt ? new Date(newItem.endsAt).toISOString() : null,
+        image_url: newItem.image && newItem.image.startsWith('http') ? newItem.image : null,
+      };
+      const { data, error } = await supabase.from('listings').insert(payload).select().single();
+      if (!error && data) {
+        savedItem = { ...newItem, id: data.id, user_id: data.user_id };
+      }
+    }
+
+    setListings((prev) => [savedItem, ...prev]);
     setFormTitle('');
     setFormDescription('');
     setFormDimensions('');
@@ -1358,7 +754,13 @@ export default function App() {
     setFormImage('');
     setPendingAuctionConfirm(null);
     setCurrentView('marketplace');
-    showToast(newItem.type === 'bid' ? 'Auction published!' : 'Listing published!');
+    showToast(
+      user?.id
+        ? savedItem.type === 'bid'
+          ? 'Auction published to Supabase!'
+          : 'Listing saved to Supabase!'
+        : 'Listing published locally (sign in to sync to cloud).'
+    );
   };
 
   const openBidForItem = (item) => {
@@ -1449,7 +851,7 @@ export default function App() {
     setContactName('');
     setContactEmail('');
     setContactMsg('');
-    showToast('Message sent! (Demo mode — connect email backend when live.)');
+    showToast('Message sent! (Connect email backend when live.)');
   };
 
   const handleSupportSend = (e) => {
@@ -1879,18 +1281,6 @@ export default function App() {
               <p className="text-sm text-[#1B4332]/85 leading-relaxed">
                 <strong>3. Platform Fee (3%) & Escrow:</strong> For online transactions processed through a licensed third-party escrow payment partner (such as Stripe Connect), GOGOUSE charges a 3% service fee to cover platform operating costs.
               </p>
-              <p className="text-sm text-[#1B4332]/85 leading-relaxed">
-                <strong>4. Account Registration & Minimum Age (18+):</strong> By creating an account, you confirm that you are at least 18 years old and legally capable of entering into binding agreements.
-              </p>
-              <p className="text-sm text-[#1B4332]/85 leading-relaxed">
-                <strong>5. Prohibited Items & Building Safety:</strong> Listing stolen goods, weapons, asbestos, hazardous/toxic chemicals, lead-contaminated materials, illegal substances, counterfeit items, or fraudulent ads is strictly prohibited. Buyers are responsible for inspecting reclaimed materials and electrical items before use.
-              </p>
-              <p className="text-sm text-[#1B4332]/85 leading-relaxed">
-                <strong>6. Auction (BID) Rules:</strong> Only registered users (18+) may place bids. Bids are binding offers to purchase if you win. Shill bidding (bidding on your own item or using a secondary account to artificially inflate prices) is strictly prohibited and may result in permanent account suspension.
-              </p>
-              <p className="text-sm text-[#1B4332]/85 leading-relaxed">
-                <strong>7. Reporting Illegal Content (EU DSA):</strong> Users can report suspected illegal or dangerous listings directly via the flag icon on each listing card.
-              </p>
             </div>
           </div>
         );
@@ -1907,19 +1297,7 @@ export default function App() {
               </div>
               <p className="text-xs text-[#52796F]">GDPR Notice (EU/EEA) • Last updated: December 2026</p>
               <p className="text-sm text-[#1B4332]/85 leading-relaxed">
-                <strong>1. Data We Process (Current Demo Mode):</strong> In the current version of GOGOUSE, your preferences (language, cookie choice), demo account profile, listings, saved items, likes, chat messages, and submitted reports are stored locally in your browser via <code>localStorage</code>.
-              </p>
-              <p className="text-sm text-[#1B4332]/85 leading-relaxed">
-                <strong>2. Legal Basis & Purpose:</strong> Essential cookies and local storage are used strictly to keep the platform functional (Art. 6(1)(b) / 6(1)(f) GDPR). Any future analytics or marketing tools will require your explicit consent.
-              </p>
-              <p className="text-sm text-[#1B4332]/85 leading-relaxed">
-                <strong>3. Retention & Your Rights:</strong> Under GDPR, you have the right to access, rectify, export, restrict, or delete your personal data. You can clear all locally stored demo data anytime by clearing your browser site storage for <strong>gogouse.shop</strong>.
-              </p>
-              <p className="text-sm text-[#1B4332]/85 leading-relaxed">
-                <strong>4. Third-Party Services & Hosting:</strong> This site is hosted on Vercel. Before activating live payments, authentication, or a cloud database, this policy must be updated with exact processor names, data retention periods, and the operator’s official contact details.
-              </p>
-              <p className="text-sm text-[#1B4332]/85 leading-relaxed">
-                <strong>5. Privacy Contact:</strong> Reach us via the Contact & Legal Notice page for any privacy or data deletion request.
+                GOGOUSE uses Supabase for authentication and cloud listing storage, plus browser localStorage for UI preferences and local fallback.
               </p>
             </div>
           </div>
@@ -1941,8 +1319,6 @@ export default function App() {
                   <Info className="w-4 h-4" /> Legal Notice (Imprint)
                 </p>
                 <p><strong>Platform:</strong> GOGOUSE — gogouse.shop</p>
-                <p><strong>Operator / Legal Entity:</strong> <em>[Replace with your legal name or registered company details before public launch]</em></p>
-                <p><strong>Support & DSA Contact Email:</strong> <em>support@gogouse.shop (configure mailbox before launch)</em></p>
               </div>
 
               <form onSubmit={handleContactSubmit} className="space-y-4">
@@ -1969,7 +1345,7 @@ export default function App() {
                   required
                   value={contactMsg}
                   onChange={(e) => setContactMsg(e.target.value)}
-                  placeholder="How can we help? (e.g. legal inquiry, listing report, partnership) *"
+                  placeholder="How can we help? *"
                   className={inputClass}
                 />
                 <button
@@ -2242,10 +1618,7 @@ export default function App() {
 
             {user ? (
               <button
-                onClick={() => {
-                  setUser(null);
-                  showToast('Signed out.');
-                }}
+                onClick={handleSignOut}
                 className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-[#1B4332]/20 text-xs font-bold hover:bg-[#F5F0E6]"
                 title="Sign out"
               >
@@ -2428,17 +1801,19 @@ export default function App() {
               className={inputClass}
             />
             <button
-              onClick={() => handleLogin('Email')}
-              className="w-full py-2.5 rounded-xl bg-[#1B4332] hover:bg-[#2D6A4F] text-white text-sm font-bold"
+              disabled={authLoading}
+              onClick={handleEmailLogin}
+              className="w-full py-2.5 rounded-xl bg-[#1B4332] hover:bg-[#2D6A4F] disabled:opacity-60 text-white text-sm font-bold"
             >
-              {t.continueWithEmail}
+              {authLoading ? 'Sending...' : t.continueWithEmail}
             </button>
             <div className="grid grid-cols-2 gap-2 pt-2">
-              {['Google', 'Microsoft', 'Facebook', 'X'].map((prov) => (
+              {['Google', 'Facebook'].map((prov) => (
                 <button
                   key={prov}
-                  onClick={() => handleLogin(prov)}
-                  className="py-2 rounded-xl border border-[#1B4332]/20 hover:bg-[#F5F0E6] text-xs font-bold text-[#1B4332]"
+                  disabled={authLoading}
+                  onClick={() => handleOAuthLogin(prov)}
+                  className="py-2 rounded-xl border border-[#1B4332]/20 hover:bg-[#F5F0E6] disabled:opacity-60 text-xs font-bold text-[#1B4332]"
                 >
                   {prov}
                 </button>
