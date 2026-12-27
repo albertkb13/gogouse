@@ -37,6 +37,7 @@ import {
   BookOpen,
   Hand,
   Crosshair,
+  Home,
 } from 'lucide-react';
 import { supabase } from './lib/supabase';
 
@@ -113,8 +114,35 @@ const CURRENCY_SYMBOLS = {
   AUD: 'A$',
 };
 
+// Approximate reference exchange rates relative to 1 EUR (for display conversion)
+const RATES_FROM_EUR = {
+  EUR: 1,
+  DKK: 7.46,
+  RON: 4.97,
+  NOK: 11.75,
+  SEK: 11.45,
+  GBP: 0.84,
+  USD: 1.05,
+  CHF: 0.94,
+  PLN: 4.27,
+  HUF: 410,
+  CZK: 25.1,
+  RSD: 117,
+  BGN: 1.96,
+  AUD: 1.65,
+};
+
 function getCurrencyForCountry(country) {
   return COUNTRY_CURRENCY[country] || 'EUR';
+}
+
+function convertCurrency(amount, fromCurrency = 'EUR', toCurrency = 'EUR') {
+  const num = Number(amount) || 0;
+  const from = RATES_FROM_EUR[fromCurrency] ? fromCurrency : 'EUR';
+  const to = RATES_FROM_EUR[toCurrency] ? toCurrency : 'EUR';
+  if (from === to) return num;
+  const inEur = num / RATES_FROM_EUR[from];
+  return Math.round(inEur * RATES_FROM_EUR[to]);
 }
 
 function formatPrice(amount, currency = 'EUR') {
@@ -166,6 +194,166 @@ const LANGUAGES = [
   { code: 'da', label: '🇩🇰 DA' },
   { code: 'pl', label: '🇵🇱 PL' },
 ];
+
+const BASE_TERMS_SECTIONS = {
+  termsIntro: 'GOGOUSE is an online intermediary marketplace connecting independent users who buy, sell, exchange, donate, or auction items. By using this platform, you agree to these Terms & Conditions.',
+  termsAsIsTitle: '1. Platform Provided "As Is" & Technical Errors',
+  termsAsIsBody: 'To the fullest extent permitted by applicable law, GOGOUSE is provided "as is" and "as available". Temporary interruptions, software bugs, system errors, maintenance downtime, or incorrect display of data (including approximate currency conversions) may occur. Except where liability cannot be excluded under mandatory law, the operator is not liable for indirect losses, data loss, or damages caused by technical or coding errors.',
+  termsUsersTitle: '2. Transactions & User Responsibility',
+  termsUsersBody: 'Listings, prices, descriptions, and item quality are the sole responsibility of the seller. Inspect reclaimed materials and electronics before use. Never send cash or bank transfers outside protected channels.',
+  termsRespectTitle: '3. Respectful Conduct & Safety',
+  termsRespectBody: 'Insults, threats, harassment, discrimination, scams, and prohibited or hazardous items are strictly forbidden and may lead to removal of listings or account suspension.',
+  termsPrivacyTitle: '4. Shipping Address & Privacy',
+  termsPrivacyBody: 'Your private shipping address saved in My Account is kept locally on your device for your convenience and is never displayed publicly on listings.',
+};
+
+const TERMS_TRANSLATIONS = {
+  en: BASE_TERMS_SECTIONS,
+  ie: BASE_TERMS_SECTIONS,
+  ro: {
+    termsIntro: 'GOGOUSE este o platformă online de tip intermediar care conectează utilizatori independenți ce cumpără, vând, schimbă, donează sau licitează produse. Prin utilizarea site-ului, accepți acești Termeni și Condiții.',
+    termsAsIsTitle: '1. Platformă oferită „ca atare” și erori tehnice / de sistem',
+    termsAsIsBody: 'În măsura maximă permisă de legea aplicabilă, GOGOUSE este oferită „așa cum este” și „așa cum este disponibilă”. Pot apărea întreruperi temporare, erori de cod sau de sistem, mentenanță sau afișări inexacte (inclusiv conversii valutare aproximative). Cu excepția situațiilor în care răspunderea nu poate fi exclusă prin lege imperativă, operatorul nu răspunde pentru pierderi indirecte, pierderi de date sau daune rezultate din erori tehnice ori de programare.',
+    termsUsersTitle: '2. Tranzacții și responsabilitatea utilizatorilor',
+    termsUsersBody: 'Anunțurile, prețurile, descrierile și calitatea produselor revin exclusiv vânzătorului. Verifică materialele recuperate și electronicele înainte de utilizare. Nu trimite bani în avans în afara platformei.',
+    termsRespectTitle: '3. Conduită respectuoasă și siguranță',
+    termsRespectBody: 'Injuriile, amenințările, hărțuirea, discriminarea, înșelăciunile și produsele interzise sau periculoase sunt strict interzise și pot duce la ștergerea anunțurilor sau suspendarea contului.',
+    termsPrivacyTitle: '4. Adresa de livrare și confidențialitate',
+    termsPrivacyBody: 'Adresa ta privată de livrare salvată în Contul meu este păstrată local pe dispozitivul tău pentru confortul tău și nu este afișată niciodată public pe anunțuri.',
+  },
+  de: {
+    termsIntro: 'GOGOUSE ist ein Online-Marktplatz, der unabhängige Nutzer verbindet. Durch die Nutzung stimmst du diesen Bedingungen zu.',
+    termsAsIsTitle: '1. Bereitstellung „wie besehen“ & technische Fehler',
+    termsAsIsBody: 'Soweit gesetzlich zulässig, wird GOGOUSE „wie besehen“ bereitgestellt. Vorübergehende Ausfälle, Software- oder Systemfehler sowie ungefähre Währungsumrechnungen können vorkommen. Außer bei zwingender gesetzlicher Haftung übernimmt der Betreiber keine Haftung für indirekte Schäden oder Datenverluste durch technische Fehler.',
+    termsUsersTitle: '2. Transaktionen & Nutzerverantwortung',
+    termsUsersBody: 'Für Anzeigen, Preise und Zustand der Artikel ist ausschließlich der Verkäufer verantwortlich. Prüfe gebrauchte Materialien vor der Nutzung.',
+    termsRespectTitle: '3. Respektvolles Verhalten',
+    termsRespectBody: 'Beleidigungen, Drohungen, Belästigung, Diskriminierung und Betrug sind verboten.',
+    termsPrivacyTitle: '4. Lieferadresse & Datenschutz',
+    termsPrivacyBody: 'Deine in „Mein Konto“ gespeicherte Lieferadresse bleibt privat auf deinem Gerät und wird nicht öffentlich angezeigt.',
+  },
+  da: {
+    termsIntro: 'GOGOUSE er en online markedsplads, der forbinder uafhængige brugere. Ved brug accepterer du disse vilkår.',
+    termsAsIsTitle: '1. Platform leveres „som den er“ & tekniske fejl',
+    termsAsIsBody: 'I det omfang loven tillader det, leveres GOGOUSE „som den er“. Midlertidige afbrydelser, kode- eller systemfejl og omtrentlige valutaomregninger kan forekomme. Medmindre ansvar er ufravigeligt efter loven, hæfter operatøren ikke for indirekte tab eller datatab som følge af tekniske fejl.',
+    termsUsersTitle: '2. Transaktioner & brugeransvar',
+    termsUsersBody: 'Annoncer, priser og varers stand er sælgers ansvar. Kontrollér brugte materialer før brug.',
+    termsRespectTitle: '3. Respektfuld adfærd',
+    termsRespectBody: 'Fornærmelser, trusler, chikane, diskrimination og svindel er forbudt.',
+    termsPrivacyTitle: '4. Leveringsadresse & privatliv',
+    termsPrivacyBody: 'Din private leveringsadresse i Min konto gemmes lokalt på din enhed og vises aldrig offentligt.',
+  },
+  no: {
+    termsIntro: 'GOGOUSE er en nettbasert markedsplass som kobler sammen uavhengige brukere.',
+    termsAsIsTitle: '1. Leveres «som den er» og tekniske feil',
+    termsAsIsBody: 'Så langt loven tillater det, leveres GOGOUSE «som den er». Midlertidige avbrudd, kodefeil, systemfeil og omtrentlig valutaomregning kan forekomme. Operatøren er ikke ansvarlig for indirekte tap eller datatap som skyldes tekniske feil.',
+    termsUsersTitle: '2. Transaksjoner og ansvar',
+    termsUsersBody: 'Selger er ansvarlig for annonser, priser og tilstand.',
+    termsRespectTitle: '3. Respektfull oppførsel',
+    termsRespectBody: 'Fornærmelser, trusler, trakassering, diskriminering og svindel er forbudt.',
+    termsPrivacyTitle: '4. Leveringsadresse og personvern',
+    termsPrivacyBody: 'Din private leveringsadresse lagres lokalt på enheten din og vises aldri offentlig.',
+  },
+  sv: {
+    termsIntro: 'GOGOUSE är en online-marknadsplats som kopplar samman oberoende användare.',
+    termsAsIsTitle: '1. Tillhandahålls ”i befintligt skick” & tekniska fel',
+    termsAsIsBody: 'I den utsträckning lagen tillåter tillhandahålls GOGOUSE ”i befintligt skick”. Tillfälliga avbrott, kod- eller systemfel och ungefärliga valutaomräkningar kan förekomma. Operatören ansvarar inte för indirekta skador eller dataförlust orsakad av tekniska fel.',
+    termsUsersTitle: '2. Transaktioner & ansvar',
+    termsUsersBody: 'Säljaren ansvarar för annonser, priser och skick.',
+    termsRespectTitle: '3. Respektfullt bemötande',
+    termsRespectBody: 'Förolämpningar, hot, trakasserier, diskriminering och bedrägerier är förbjudna.',
+    termsPrivacyTitle: '4. Leveransadress & integritet',
+    termsPrivacyBody: 'Din privata leveransadress sparas lokalt på din enhet och visas aldrig offentligt.',
+  },
+  nl: {
+    termsIntro: 'GOGOUSE is een online marktplaats die onafhankelijke gebruikers verbindt.',
+    termsAsIsTitle: '1. Geleverd “zoals het is” & technische fouten',
+    termsAsIsBody: 'Voor zover wettelijk toegestaan wordt GOGOUSE geleverd “zoals het is”. Tijdelijke storingen, code- of systeemfouten en indicatieve valutaomrekeningen kunnen voorkomen. De beheerder is niet aansprakelijk voor indirecte schade of gegevensverlies door technische fouten.',
+    termsUsersTitle: '2. Transacties & verantwoordelijkheid',
+    termsUsersBody: 'De verkoper is verantwoordelijk voor advertenties, prijzen en staat.',
+    termsRespectTitle: '3. Respectvol gedrag',
+    termsRespectBody: 'Beledigingen, bedreigingen, intimidatie, discriminatie en fraude zijn verboden.',
+    termsPrivacyTitle: '4. Verzendadres & privacy',
+    termsPrivacyBody: 'Je privé-verzendadres wordt lokaal op je apparaat opgeslagen en nooit openbaar getoond.',
+  },
+  fr: {
+    termsIntro: 'GOGOUSE est une place de marché en ligne reliant des utilisateurs indépendants.',
+    termsAsIsTitle: '1. Service fourni « en l’état » et erreurs techniques',
+    termsAsIsBody: 'Dans les limites prévues par la loi, GOGOUSE est fourni « en l’état ». Des interruptions temporaires, bugs, erreurs système ou conversions de devises approximatives peuvent survenir. L’opérateur n’est pas responsable des pertes indirectes ou de données liées à des erreurs techniques.',
+    termsUsersTitle: '2. Transactions et responsabilité',
+    termsUsersBody: 'Le vendeur est seul responsable des annonces, des prix et de l’état des objets.',
+    termsRespectTitle: '3. Conduite respectueuse',
+    termsRespectBody: 'Les insultes, menaces, harcèlements, discriminations et fraudes sont interdits.',
+    termsPrivacyTitle: '4. Adresse de livraison et confidentialité',
+    termsPrivacyBody: 'Votre adresse privée est stockée localement sur votre appareil et n’est jamais affichée publiquement.',
+  },
+  es: {
+    termsIntro: 'GOGOUSE es un mercado en línea que conecta a usuarios independientes.',
+    termsAsIsTitle: '1. Plataforma «tal cual» y errores técnicos',
+    termsAsIsBody: 'En la medida permitida por la ley, GOGOUSE se ofrece «tal cual». Pueden producirse interrupciones, errores de código o sistema y conversiones de divisa aproximadas. El operador no se hace responsable de pérdidas indirectas o de datos por fallos técnicos.',
+    termsUsersTitle: '2. Transacciones y responsabilidad',
+    termsUsersBody: 'El vendedor es responsable de los anuncios, precios y estado de los artículos.',
+    termsRespectTitle: '3. Conducta respetuosa',
+    termsRespectBody: 'Se prohíben insultos, amenazas, acoso, discriminación y estafas.',
+    termsPrivacyTitle: '4. Dirección de envío y privacidad',
+    termsPrivacyBody: 'Tu dirección privada se guarda localmente en tu dispositivo y nunca se muestra públicamente.',
+  },
+  it: {
+    termsIntro: 'GOGOUSE è un marketplace online che mette in contatto utenti indipendenti.',
+    termsAsIsTitle: '1. Servizio fornito «così com’è» ed errori tecnici',
+    termsAsIsBody: 'Nei limiti consentiti dalla legge, GOGOUSE è fornito «così com’è». Possono verificarsi interruzioni, bug, errori di sistema o conversioni valutarie approssimative. Il gestore non è responsabile per perdite indirette o di dati causate da errori tecnici.',
+    termsUsersTitle: '2. Transazioni e responsabilità',
+    termsUsersBody: 'Il venditore è responsabile di annunci, prezzi e condizioni degli oggetti.',
+    termsRespectTitle: '3. Comportamento rispettoso',
+    termsRespectBody: 'Insulti, minacce, molestie, discriminazioni e truffe sono vietati.',
+    termsPrivacyTitle: '4. Indirizzo di spedizione e privacy',
+    termsPrivacyBody: 'Il tuo indirizzo privato è salvato localmente sul dispositivo e non è mai pubblico.',
+  },
+  pt: {
+    termsIntro: 'GOGOUSE é um mercado online que liga utilizadores independentes.',
+    termsAsIsTitle: '1. Plataforma «como está» e erros técnicos',
+    termsAsIsBody: 'Na medida permitida por lei, o GOGOUSE é fornecido «como está». Podem ocorrer interrupções, erros de código ou sistema e conversões aproximadas de moeda. O operador não responde por perdas indiretas ou de dados resultantes de erros técnicos.',
+    termsUsersTitle: '2. Transações e responsabilidade',
+    termsUsersBody: 'O vendedor é responsável pelos anúncios, preços e estado dos artigos.',
+    termsRespectTitle: '3. Conduta respeitosa',
+    termsRespectBody: 'Insultos, ameaças, assédio, discriminação e fraudes são proibidos.',
+    termsPrivacyTitle: '4. Morada de envio e privacidade',
+    termsPrivacyBody: 'A sua morada privada é guardada localmente no dispositivo e nunca é pública.',
+  },
+  pl: {
+    termsIntro: 'GOGOUSE to internetowa platforma łącząca niezależnych użytkowników.',
+    termsAsIsTitle: '1. Platforma „tak jak jest” i błędy techniczne',
+    termsAsIsBody: 'W zakresie dozwolonym przez prawo GOGOUSE działa „tak jak jest”. Mogą wystąpić przerwy, błędy kodu lub systemu oraz przybliżone przeliczenia walut. Operator nie odpowiada za straty pośrednie ani utratę danych wynikające z błędów technicznych.',
+    termsUsersTitle: '2. Transakcje i odpowiedzialność',
+    termsUsersBody: 'Za ogłoszenia, ceny i stan przedmiotów odpowiada sprzedawca.',
+    termsRespectTitle: '3. Szacunek i bezpieczeństwo',
+    termsRespectBody: 'Obelgi, groźby, nękanie, dyskryminacja i oszustwa są zabronione.',
+    termsPrivacyTitle: '4. Adres dostawy i prywatność',
+    termsPrivacyBody: 'Twój prywatny adres dostawy jest zapisany lokalnie na urządzeniu i nigdy nie jest publiczny.',
+  },
+  bg: {
+    termsIntro: 'GOGOUSE е онлайн пазар, който свързва независими потребители.',
+    termsAsIsTitle: '1. Платформата се предоставя „както е“ и технически грешки',
+    termsAsIsBody: 'Доколкото законът позволява, GOGOUSE се предоставя „както е“. Възможни са временни прекъсвания, системни грешки или приблизително превалутиране. Операторът не носи отговорност за косвени щети или загуба на данни от технически грешки.',
+    termsUsersTitle: '2. Сделки и отговорност',
+    termsUsersBody: 'Продавачът отговаря за обявите, цените и състоянието на стоките.',
+    termsRespectTitle: '3. Уважително поведение',
+    termsRespectBody: 'Обиди, заплахи, тормоз, дискриминация и измами са забранени.',
+    termsPrivacyTitle: '4. Адрес за доставка и поверителност',
+    termsPrivacyBody: 'Личният ви адрес се пази локално на устройството и никога не е публичен.',
+  },
+  sr: {
+    termsIntro: 'GOGOUSE je online tržište koje povezuje nezavisne korisnike.',
+    termsAsIsTitle: '1. Platforma „kao što jeste“ i tehničke greške',
+    termsAsIsBody: 'U meri u kojoj zakon dozvoljava, GOGOUSE se pruža „kao što jeste“. Mogući su privremeni prekidi, greške u kodu ili sistemu i okvirna konverzija valuta. Operator ne odgovara za posrednu štetu ili gubitak podataka usled tehničkih grešaka.',
+    termsUsersTitle: '2. Transakcije i odgovornost',
+    termsUsersBody: 'Prodavac je odgovoran za oglase, cene i stanje predmeta.',
+    termsRespectTitle: '3. Poštovanje i bezbednost',
+    termsRespectBody: 'Uvrede, pretnje, uznemiravanje, diskriminacija i prevare su zabranjeni.',
+    termsPrivacyTitle: '4. Adresa dostave i privatnost',
+    termsPrivacyBody: 'Vaša privatna adresa se čuva lokalno na uređaju i nikada nije javna.',
+  },
+};
 
 const BASE_STRINGS = {
   marketplace: 'Marketplace',
@@ -311,6 +499,14 @@ const BASE_STRINGS = {
   removeLabel: 'Remove',
   clearBundle: 'Clear',
   bundleLabel: 'Bundle',
+  shippingAddressTitle: 'My Shipping Address (Private)',
+  shippingAddressNote: 'Stored locally on your device. Never shown publicly on listings.',
+  fullNameLabel: 'Full name',
+  streetLabel: 'Street & house number',
+  phoneLabel: 'Phone number',
+  saveAddressBtn: 'Save Address',
+  addressSavedToast: 'Shipping address saved privately.',
+  approxConversionNote: 'approx.',
 };
 
 const UI_STRINGS = {
@@ -461,211 +657,27 @@ const UI_STRINGS = {
     removeLabel: 'Scoate',
     clearBundle: 'Golește',
     bundleLabel: 'Pachet',
+    shippingAddressTitle: 'Adresa mea de livrare (privată)',
+    shippingAddressNote: 'Salvată local pe dispozitivul tău. Nu apare niciodată public pe anunțuri.',
+    fullNameLabel: 'Nume și prenume',
+    streetLabel: 'Stradă și număr',
+    phoneLabel: 'Număr de telefon',
+    saveAddressBtn: 'Salvează adresa',
+    addressSavedToast: 'Adresa de livrare a fost salvată privat.',
+    approxConversionNote: 'aprox.',
   },
-  de: {
-    ...BASE_STRINGS,
-    marketplace: 'Marktplatz',
-    buildingMaterials: 'Baumaterialien',
-    freeItems: 'Kostenlos',
-    postListing: 'Anzeige aufgeben',
-    signIn: 'Anmelden',
-    createTitle: 'Anzeige erstellen',
-    publishBtn: 'Anzeige veröffentlichen',
-    currencyLabel: 'Währung',
-    acceptOffer: 'Annehmen',
-    declineOffer: 'Ablehnen',
-    chatRespectNotice: 'Bitte bleib respektvoll: keine Beleidigungen, Drohungen, Belästigung oder Diskriminierung.',
-    detectLocationBtn: 'Land / Stadt erkennen',
-    personalPickupLabel: 'Persönliche Paketabholung',
-    personalPickupBadge: 'Abholung',
-  },
-  no: {
-    ...BASE_STRINGS,
-    marketplace: 'Markedsplass',
-    buildingMaterials: 'Byggematerialer',
-    freeItems: 'Gratis',
-    postListing: 'Legg ut annonse',
-    signIn: 'Logg inn',
-    createTitle: 'Opprett annonse',
-    publishBtn: 'Publiser annonse',
-    currencyLabel: 'Valuta',
-    acceptOffer: 'Godta',
-    declineOffer: 'Avslå',
-    chatRespectNotice: 'Vær høflig: ingen fornærmelser, trusler, trakassering eller diskriminering.',
-    detectLocationBtn: 'Oppdag land / by',
-    personalPickupLabel: 'Personlig henting av pakke',
-    personalPickupBadge: 'Henting',
-  },
-  da: {
-    ...BASE_STRINGS,
-    marketplace: 'Markedsplads',
-    buildingMaterials: 'Byggematerialer',
-    freeItems: 'Gratis',
-    postListing: 'Opret annonce',
-    signIn: 'Log ind',
-    createTitle: 'Opret annonce',
-    publishBtn: 'Offentliggør annonce',
-    currencyLabel: 'Valuta',
-    acceptOffer: 'Acceptér',
-    declineOffer: 'Afvis',
-    chatRespectNotice: 'Vær respektfuld: ingen fornærmelser, trusler, chikane eller diskrimination.',
-    detectLocationBtn: 'Find land / by',
-    personalPickupLabel: 'Personlig afhentning af pakke',
-    personalPickupBadge: 'Afhentning',
-  },
-  sv: {
-    ...BASE_STRINGS,
-    marketplace: 'Marknadsplats',
-    buildingMaterials: 'Byggmaterial',
-    freeItems: 'Gratis',
-    postListing: 'Skapa annons',
-    signIn: 'Logga in',
-    createTitle: 'Skapa annons',
-    publishBtn: 'Publicera annons',
-    currencyLabel: 'Valuta',
-    acceptOffer: 'Acceptera',
-    declineOffer: 'Avböj',
-    chatRespectNotice: 'Håll en respektfull ton: inga förolämpningar, hot, trakasserier eller diskriminering.',
-    detectLocationBtn: 'Upptäck land / stad',
-    personalPickupLabel: 'Personlig upphämtning av paket',
-    personalPickupBadge: 'Upphämtning',
-  },
-  nl: {
-    ...BASE_STRINGS,
-    marketplace: 'Marktplaats',
-    buildingMaterials: 'Bouwmaterialen',
-    freeItems: 'Gratis',
-    postListing: 'Plaats advertentie',
-    signIn: 'Inloggen',
-    createTitle: 'Advertentie maken',
-    publishBtn: 'Advertentie plaatsen',
-    currencyLabel: 'Valuta',
-    acceptOffer: 'Accepteren',
-    declineOffer: 'Weigeren',
-    chatRespectNotice: 'Blijf respectvol: geen beledigingen, bedreigingen, intimidatie of discriminatie.',
-    detectLocationBtn: 'Land / stad detecteren',
-    personalPickupLabel: 'Persoonlijk pakket ophalen',
-    personalPickupBadge: 'Ophalen',
-  },
-  fr: {
-    ...BASE_STRINGS,
-    marketplace: 'Place de marché',
-    buildingMaterials: 'Matériaux de construction',
-    freeItems: 'Gratuit',
-    postListing: 'Publier une annonce',
-    signIn: 'Connexion',
-    createTitle: 'Créer une annonce',
-    publishBtn: 'Publier l’annonce',
-    currencyLabel: 'Devise',
-    acceptOffer: 'Accepter',
-    declineOffer: 'Refuser',
-    chatRespectNotice: 'Merci de rester respectueux : pas d’insultes, menaces, harcèlement ou discrimination.',
-    detectLocationBtn: 'Détecter pays / ville',
-    personalPickupLabel: 'Retrait de colis en main propre',
-    personalPickupBadge: 'Retrait',
-  },
-  es: {
-    ...BASE_STRINGS,
-    marketplace: 'Mercado',
-    buildingMaterials: 'Materiales de construcción',
-    freeItems: 'Gratis',
-    postListing: 'Publicar anuncio',
-    signIn: 'Iniciar sesión',
-    createTitle: 'Crear anuncio',
-    publishBtn: 'Publicar anuncio',
-    currencyLabel: 'Moneda',
-    acceptOffer: 'Aceptar',
-    declineOffer: 'Rechazar',
-    chatRespectNotice: 'Mantén el respeto: sin insultos, amenazas, acoso ni discriminación.',
-    detectLocationBtn: 'Detectar país / ciudad',
-    personalPickupLabel: 'Recogida personal del paquete',
-    personalPickupBadge: 'Recogida',
-  },
-  it: {
-    ...BASE_STRINGS,
-    marketplace: 'Marketplace',
-    buildingMaterials: 'Materiali edili',
-    freeItems: 'Gratis',
-    postListing: 'Pubblica annuncio',
-    signIn: 'Accedi',
-    createTitle: 'Crea annuncio',
-    publishBtn: 'Pubblica annuncio',
-    currencyLabel: 'Valuta',
-    acceptOffer: 'Accetta',
-    declineOffer: 'Rifiuta',
-    chatRespectNotice: 'Mantieni il rispetto: niente insulti, minacce, molestie o discriminazioni.',
-    detectLocationBtn: 'Rileva paese / città',
-    personalPickupLabel: 'Ritiro personale del pacco',
-    personalPickupBadge: 'Ritiro',
-  },
-  pt: {
-    ...BASE_STRINGS,
-    marketplace: 'Mercado',
-    buildingMaterials: 'Materiais de construção',
-    freeItems: 'Grátis',
-    postListing: 'Publicar anúncio',
-    signIn: 'Entrar',
-    createTitle: 'Criar anúncio',
-    publishBtn: 'Publicar anúncio',
-    currencyLabel: 'Moeda',
-    acceptOffer: 'Aceitar',
-    declineOffer: 'Recusar',
-    chatRespectNotice: 'Mantenha o respeito: sem insultos, ameaças, assédio ou discriminação.',
-    detectLocationBtn: 'Detetar país / cidade',
-    personalPickupLabel: 'Levantamento pessoal da encomenda',
-    personalPickupBadge: 'Levantamento',
-  },
-  pl: {
-    ...BASE_STRINGS,
-    marketplace: 'Rynek',
-    buildingMaterials: 'Materiały budowlane',
-    freeItems: 'Za darmo',
-    postListing: 'Dodaj ogłoszenie',
-    signIn: 'Zaloguj się',
-    createTitle: 'Dodaj ogłoszenie',
-    publishBtn: 'Opublikuj ogłoszenie',
-    currencyLabel: 'Waluta',
-    acceptOffer: 'Akceptuj',
-    declineOffer: 'Odrzuć',
-    chatRespectNotice: 'Zachowaj szacunek: bez obelg, gróźb, nękania i dyskryminacji.',
-    detectLocationBtn: 'Wykryj kraj / miasto',
-    personalPickupLabel: 'Odbiór osobisty paczki',
-    personalPickupBadge: 'Odbiór',
-  },
-  bg: {
-    ...BASE_STRINGS,
-    marketplace: 'Пазар',
-    buildingMaterials: 'Строителни материали',
-    freeItems: 'Безплатно',
-    postListing: 'Публикувай обява',
-    signIn: 'Вход',
-    createTitle: 'Създай обява',
-    publishBtn: 'Публикувай',
-    currencyLabel: 'Валута',
-    acceptOffer: 'Приеми',
-    declineOffer: 'Откажи',
-    chatRespectNotice: 'Моля, бъдете учтиви: без обиди, заплахи, тормоз или дискриминация.',
-    detectLocationBtn: 'Открий държава / град',
-    personalPickupLabel: 'Лично вземане на пратка',
-    personalPickupBadge: 'Лично вземане',
-  },
-  sr: {
-    ...BASE_STRINGS,
-    marketplace: 'Tržište',
-    buildingMaterials: 'Građevinski materijal',
-    freeItems: 'Besplatno',
-    postListing: 'Objavi oglas',
-    signIn: 'Prijava',
-    createTitle: 'Kreiraj oglas',
-    publishBtn: 'Objavi oglas',
-    currencyLabel: 'Valuta',
-    acceptOffer: 'Prihvati',
-    declineOffer: 'Odbij',
-    chatRespectNotice: 'Budite ljubazni: bez uvreda, pretnji, uznemiravanja ili diskriminacije.',
-    detectLocationBtn: 'Otkrivanje države / grada',
-    personalPickupLabel: 'Lično preuzimanje paketa',
-    personalPickupBadge: 'Preuzimanje',
-  },
+  de: { ...BASE_STRINGS, marketplace: 'Marktplatz', buildingMaterials: 'Baumaterialien', freeItems: 'Kostenlos', postListing: 'Anzeige aufgeben', signIn: 'Anmelden', createTitle: 'Anzeige erstellen', publishBtn: 'Anzeige veröffentlichen', currencyLabel: 'Währung', acceptOffer: 'Annehmen', declineOffer: 'Ablehnen', terms: 'AGB', shippingAddressTitle: 'Meine Lieferadresse (privat)', saveAddressBtn: 'Adresse speichern' },
+  no: { ...BASE_STRINGS, marketplace: 'Markedsplass', buildingMaterials: 'Byggematerialer', freeItems: 'Gratis', postListing: 'Legg ut annonse', signIn: 'Logg inn', createTitle: 'Opprett annonse', publishBtn: 'Publiser annonse', currencyLabel: 'Valuta', acceptOffer: 'Godta', declineOffer: 'Avslå', terms: 'Vilkår', shippingAddressTitle: 'Min leveringsadresse (privat)', saveAddressBtn: 'Lagre adresse' },
+  da: { ...BASE_STRINGS, marketplace: 'Markedsplads', buildingMaterials: 'Byggematerialer', freeItems: 'Gratis', postListing: 'Opret annonce', signIn: 'Log ind', createTitle: 'Opret annonce', publishBtn: 'Offentliggør annonce', currencyLabel: 'Valuta', acceptOffer: 'Acceptér', declineOffer: 'Afvis', terms: 'Vilkår og betingelser', shippingAddressTitle: 'Min leveringsadresse (privat)', saveAddressBtn: 'Gem adresse' },
+  sv: { ...BASE_STRINGS, marketplace: 'Marknadsplats', buildingMaterials: 'Byggmaterial', freeItems: 'Gratis', postListing: 'Skapa annons', signIn: 'Logga in', createTitle: 'Skapa annons', publishBtn: 'Publicera annons', currencyLabel: 'Valuta', acceptOffer: 'Acceptera', declineOffer: 'Avböj', terms: 'Villkor', shippingAddressTitle: 'Min leveransadress (privat)', saveAddressBtn: 'Spara adress' },
+  nl: { ...BASE_STRINGS, marketplace: 'Marktplaats', buildingMaterials: 'Bouwmaterialen', freeItems: 'Gratis', postListing: 'Plaats advertentie', signIn: 'Inloggen', createTitle: 'Advertentie maken', publishBtn: 'Advertentie plaatsen', currencyLabel: 'Valuta', acceptOffer: 'Accepteren', declineOffer: 'Weigeren', terms: 'Voorwaarden', shippingAddressTitle: 'Mijn verzendadres (privé)', saveAddressBtn: 'Adres opslaan' },
+  fr: { ...BASE_STRINGS, marketplace: 'Place de marché', buildingMaterials: 'Matériaux de construction', freeItems: 'Gratuit', postListing: 'Publier une annonce', signIn: 'Connexion', createTitle: 'Créer une annonce', publishBtn: 'Publier l’annonce', currencyLabel: 'Devise', acceptOffer: 'Accepter', declineOffer: 'Refuser', terms: 'Conditions générales', shippingAddressTitle: 'Mon adresse de livraison (privée)', saveAddressBtn: 'Enregistrer l’adresse' },
+  es: { ...BASE_STRINGS, marketplace: 'Mercado', buildingMaterials: 'Materiales de construcción', freeItems: 'Gratis', postListing: 'Publicar anuncio', signIn: 'Iniciar sesión', createTitle: 'Crear anuncio', publishBtn: 'Publicar anuncio', currencyLabel: 'Moneda', acceptOffer: 'Aceptar', declineOffer: 'Rechazar', terms: 'Términos y condiciones', shippingAddressTitle: 'Mi dirección de envío (privada)', saveAddressBtn: 'Guardar dirección' },
+  it: { ...BASE_STRINGS, marketplace: 'Marketplace', buildingMaterials: 'Materiali edili', freeItems: 'Gratis', postListing: 'Pubblica annuncio', signIn: 'Accedi', createTitle: 'Crea annuncio', publishBtn: 'Pubblica annuncio', currencyLabel: 'Valuta', acceptOffer: 'Accetta', declineOffer: 'Rifiuta', terms: 'Termini e condizioni', shippingAddressTitle: 'Il mio indirizzo di spedizione (privato)', saveAddressBtn: 'Salva indirizzo' },
+  pt: { ...BASE_STRINGS, marketplace: 'Mercado', buildingMaterials: 'Materiais de construção', freeItems: 'Grátis', postListing: 'Publicar anúncio', signIn: 'Entrar', createTitle: 'Criar anúncio', publishBtn: 'Publicar anúncio', currencyLabel: 'Moeda', acceptOffer: 'Aceitar', declineOffer: 'Recusar', terms: 'Termos e condições', shippingAddressTitle: 'A minha morada de envio (privada)', saveAddressBtn: 'Guardar morada' },
+  pl: { ...BASE_STRINGS, marketplace: 'Rynek', buildingMaterials: 'Materiały budowlane', freeItems: 'Za darmo', postListing: 'Dodaj ogłoszenie', signIn: 'Zaloguj się', createTitle: 'Dodaj ogłoszenie', publishBtn: 'Opublikuj ogłoszenie', currencyLabel: 'Waluta', acceptOffer: 'Akceptuj', declineOffer: 'Odrzuć', terms: 'Regulamin', shippingAddressTitle: 'Mój adres dostawy (prywatny)', saveAddressBtn: 'Zapisz adres' },
+  bg: { ...BASE_STRINGS, marketplace: 'Пазар', buildingMaterials: 'Строителни материали', freeItems: 'Безплатно', postListing: 'Публикувай обява', signIn: 'Вход', createTitle: 'Създай обява', publishBtn: 'Публикувай', currencyLabel: 'Валута', acceptOffer: 'Приеми', declineOffer: 'Откажи', terms: 'Общи условия', shippingAddressTitle: 'Моят адрес за доставка (личен)', saveAddressBtn: 'Запази адреса' },
+  sr: { ...BASE_STRINGS, marketplace: 'Tržište', buildingMaterials: 'Građevinski materijal', freeItems: 'Besplatno', postListing: 'Objavi oglas', signIn: 'Prijava', createTitle: 'Kreiraj oglas', publishBtn: 'Objavi oglas', currencyLabel: 'Valuta', acceptOffer: 'Prihvati', declineOffer: 'Odbij', terms: 'Uslovi korišćenja', shippingAddressTitle: 'Moja adresa za dostavu (privatno)', saveAddressBtn: 'Sačuvaj adresu' },
 };
 
 const SUBCATEGORY_TRANSLATIONS = {
@@ -863,6 +875,16 @@ export default function App() {
   const [language, setLanguage] = useState(() => safeLoad('gogouse_lang', 'en'));
   const [accountCountry, setAccountCountry] = useState(() => safeLoad('gogouse_account_country', 'Denmark'));
   const [preferredCurrency, setPreferredCurrency] = useState(() => safeLoad('gogouse_currency', 'DKK'));
+  const [shippingAddress, setShippingAddress] = useState(() =>
+    safeLoad('gogouse_shipping_address', {
+      fullName: '',
+      street: '',
+      city: '',
+      postalCode: '',
+      country: safeLoad('gogouse_account_country', 'Denmark'),
+      phone: '',
+    })
+  );
   const [searchQuery, setSearchQuery] = useState('');
   const [countryFilter, setCountryFilter] = useState('all');
   const [pickupOnly, setPickupOnly] = useState(false);
@@ -943,6 +965,7 @@ export default function App() {
   useEffect(() => { safeSave('gogouse_lang', language); }, [language]);
   useEffect(() => { safeSave('gogouse_account_country', accountCountry); }, [accountCountry]);
   useEffect(() => { safeSave('gogouse_currency', preferredCurrency); }, [preferredCurrency]);
+  useEffect(() => { safeSave('gogouse_shipping_address', shippingAddress); }, [shippingAddress]);
   useEffect(() => { safeSave('gogouse_listings', listings); }, [listings]);
   useEffect(() => { safeSave('gogouse_saved', savedIds); }, [savedIds]);
   useEffect(() => { safeSave('gogouse_liked', likedIds); }, [likedIds]);
@@ -1056,8 +1079,15 @@ export default function App() {
   }, [activeChatItem, user]);
 
   const t = { ...BASE_STRINGS, ...(UI_STRINGS[language] || {}) };
+  const termsText = TERMS_TRANSLATIONS[language] || BASE_TERMS_SECTIONS;
   const translateSubcategory = (sub) => (SUBCATEGORY_TRANSLATIONS[language] && SUBCATEGORY_TRANSLATIONS[language][sub]) || sub;
   const showToast = (msg) => { setToast(msg); setTimeout(() => setToast(null), 3200); };
+
+  const formatConvertedPrice = (amount, sourceCurrency = 'EUR') => {
+    const src = sourceCurrency || 'EUR';
+    const converted = convertCurrency(amount, src, preferredCurrency);
+    return formatPrice(converted, preferredCurrency);
+  };
 
   const isOwner = (item) => {
     if (!user) return false;
@@ -1084,9 +1114,11 @@ export default function App() {
       const item = listings.find((l) => l.id === id);
       if (!item) return;
       const key = item.user_id || item.seller || 'seller';
-      if (!groups[key]) groups[key] = { sellerKey: key, sellerName: item.seller || 'Seller', currency: item.currency || preferredCurrency, items: [], total: 0 };
-      groups[key].items.push(item);
-      groups[key].total += Number(item.price) || 0;
+      const itemCur = item.currency || getCurrencyForCountry(item.country);
+      const converted = convertCurrency(item.price, itemCur, preferredCurrency);
+      if (!groups[key]) groups[key] = { sellerKey: key, sellerName: item.seller || 'Seller', currency: preferredCurrency, items: [], total: 0 };
+      groups[key].items.push({ ...item, displayPrice: converted });
+      groups[key].total += converted;
     });
     return Object.values(groups);
   }, [bundleIds, listings, preferredCurrency]);
@@ -1120,7 +1152,7 @@ export default function App() {
       return;
     }
     const firstItem = group.items[0];
-    const titles = group.items.map((i) => `${i.title} (${formatPrice(i.price, i.currency || group.currency)})`).join(', ');
+    const titles = group.items.map((i) => `${i.title} (${formatPrice(i.displayPrice, group.currency)})`).join(', ');
     setBundleOpen(false);
     openChatForItem(firstItem);
     setChatInput(`${t.bundleLabel} (${group.items.length} ${t.itemsLabel}): ${titles} — ${formatPrice(group.total, group.currency)} (${t.singleShippingNote})`);
@@ -1179,6 +1211,12 @@ export default function App() {
       },
       { timeout: 10000 }
     );
+  };
+
+  const handleSaveShippingAddress = (e) => {
+    e.preventDefault();
+    safeSave('gogouse_shipping_address', shippingAddress);
+    showToast(t.addressSavedToast);
   };
 
   const handleCookieChoice = (choice) => {
@@ -1552,7 +1590,7 @@ export default function App() {
 
   const handleSendOffer = async (customAmount) => {
     if (!user || !activeChatItem || activeChatItem.type !== 'sale') return;
-    const cur = activeChatItem.currency || preferredCurrency;
+    const cur = activeChatItem.currency || getCurrencyForCountry(activeChatItem.country);
     const amount = Number(customAmount !== undefined ? customAmount : offerPrice);
     const minAllowed = Math.ceil(activeChatItem.price * 0.5);
     if (!amount || amount < minAllowed) return setOfferError(`${t.minOfferError} (${formatPrice(minAllowed, cur)}).`);
@@ -1629,6 +1667,7 @@ export default function App() {
     const isInBundle = bundleIds.includes(item.id);
     const owner = isOwner(item);
     const itemCur = item.currency || getCurrencyForCountry(item.country);
+    const rawAmount = item.type === 'bid' ? (item.currentBid || item.price) : item.price;
 
     return (
       <div key={item.id} className="bg-white rounded-3xl border border-[#1B4332]/10 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
@@ -1651,10 +1690,10 @@ export default function App() {
           )}
           <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#1B4332] text-white flex items-center gap-1 shadow">
             {item.type === 'bid'
-              ? <><Gavel className="w-3 h-3" /> {formatPrice(item.currentBid || item.price, itemCur)}</>
+              ? <><Gavel className="w-3 h-3" /> {formatConvertedPrice(rawAmount, itemCur)}</>
               : item.type === 'free'
                 ? t.typeFree
-                : formatPrice(item.price, itemCur)}
+                : formatConvertedPrice(rawAmount, itemCur)}
           </span>
           {item.personalPickup && (
             <span className="absolute bottom-2 left-2 px-2 py-1 rounded-full bg-emerald-700/90 text-white text-[10px] font-bold flex items-center gap-1 shadow">
@@ -1672,6 +1711,9 @@ export default function App() {
           <div onClick={() => setDetailItem(item)} className="cursor-pointer">
             <h3 className="font-bold text-base text-[#1B4332] line-clamp-1 hover:underline">{item.title}</h3>
             <p className="text-xs text-[#52796F] mt-1 line-clamp-2">{item.description}</p>
+            {item.type !== 'free' && itemCur !== preferredCurrency && (
+              <p className="text-[10px] text-[#52796F]/80 mt-1">({t.approxConversionNote} {formatPrice(rawAmount, itemCur)})</p>
+            )}
           </div>
           <div className="pt-3 border-t border-[#1B4332]/10 flex items-center justify-between text-xs text-[#52796F]">
             <span className="flex items-center gap-1"><MapPin className="w-3.5 h-3.5" /> {item.city}, {item.country}</span>
@@ -1857,6 +1899,7 @@ export default function App() {
             </div>
             <button onClick={navigateToMarketplace} className="text-xs font-bold text-[#52796F]">← {t.backToMarketplace}</button>
           </div>
+
           <div className="flex flex-wrap items-center gap-3 bg-white rounded-2xl border border-[#1B4332]/10 p-4">
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold text-[#1B4332]">{t.countryLabel}:</span>
@@ -1883,6 +1926,32 @@ export default function App() {
               </select>
             </div>
           </div>
+
+          {/* Private Shipping Address Section */}
+          <form onSubmit={handleSaveShippingAddress} className="bg-white rounded-3xl border border-[#1B4332]/10 p-6 space-y-4">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <h2 className="text-base font-extrabold text-[#1B4332] flex items-center gap-2">
+                  <Home className="w-4 h-4" /> {t.shippingAddressTitle}
+                </h2>
+                <p className="text-xs text-[#52796F] mt-0.5">{t.shippingAddressNote}</p>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input type="text" value={shippingAddress.fullName} onChange={(e) => setShippingAddress((p) => ({ ...p, fullName: e.target.value }))} placeholder={t.fullNameLabel} className={inputClass} />
+              <input type="text" value={shippingAddress.phone} onChange={(e) => setShippingAddress((p) => ({ ...p, phone: e.target.value }))} placeholder={t.phoneLabel} className={inputClass} />
+              <input type="text" value={shippingAddress.street} onChange={(e) => setShippingAddress((p) => ({ ...p, street: e.target.value }))} placeholder={t.streetLabel} className={`${inputClass} sm:col-span-2`} />
+              <input type="text" value={shippingAddress.city} onChange={(e) => setShippingAddress((p) => ({ ...p, city: e.target.value }))} placeholder={t.cityLabel} className={inputClass} />
+              <input type="text" value={shippingAddress.postalCode} onChange={(e) => setShippingAddress((p) => ({ ...p, postalCode: e.target.value }))} placeholder={t.postalCodeLabel} className={inputClass} />
+              <select value={shippingAddress.country} onChange={(e) => setShippingAddress((p) => ({ ...p, country: e.target.value }))} className={`${inputClass} sm:col-span-2`}>
+                {Object.keys(GEO_DATA).map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+            </div>
+            <button type="submit" className="px-5 py-2.5 rounded-xl bg-[#1B4332] hover:bg-[#2D6A4F] text-white text-xs font-bold transition">
+              {t.saveAddressBtn}
+            </button>
+          </form>
+
           <div className="flex gap-2">
             <button onClick={() => setProfileTab('sells')} className={`px-4 py-2 rounded-xl text-xs font-bold ${profileTab === 'sells' ? 'bg-[#1B4332] text-white' : 'bg-white'}`}>{t.postListing} ({myListings.length})</button>
             <button onClick={() => setProfileTab('saved')} className={`px-4 py-2 rounded-xl text-xs font-bold ${profileTab === 'saved' ? 'bg-[#1B4332] text-white' : 'bg-white'}`}>Saved ({savedListings.length})</button>
@@ -1908,7 +1977,37 @@ export default function App() {
       );
     }
 
-    if (currentView === 'terms' || currentView === 'privacy' || currentView === 'contact') {
+    if (currentView === 'terms') {
+      return (
+        <div className="max-w-3xl mx-auto px-4 py-12">
+          <div className="bg-white rounded-3xl border border-[#1B4332]/10 p-8 space-y-5">
+            <div className="flex items-center justify-between">
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-[#1B4332]">{t.terms}</h1>
+              <button onClick={navigateToMarketplace} className="text-xs font-bold text-[#52796F]">{t.backToMarketplace}</button>
+            </div>
+            <p className="text-sm text-[#1B4332]/90 leading-relaxed">{termsText.termsIntro}</p>
+            <div className="space-y-1.5">
+              <h2 className="text-base font-extrabold text-[#1B4332]">{termsText.termsAsIsTitle}</h2>
+              <p className="text-sm text-[#1B4332]/85 leading-relaxed">{termsText.termsAsIsBody}</p>
+            </div>
+            <div className="space-y-1.5">
+              <h2 className="text-base font-extrabold text-[#1B4332]">{termsText.termsUsersTitle}</h2>
+              <p className="text-sm text-[#1B4332]/85 leading-relaxed">{termsText.termsUsersBody}</p>
+            </div>
+            <div className="space-y-1.5">
+              <h2 className="text-base font-extrabold text-[#1B4332]">{termsText.termsRespectTitle}</h2>
+              <p className="text-sm text-[#1B4332]/85 leading-relaxed">{termsText.termsRespectBody}</p>
+            </div>
+            <div className="space-y-1.5">
+              <h2 className="text-base font-extrabold text-[#1B4332]">{termsText.termsPrivacyTitle}</h2>
+              <p className="text-sm text-[#1B4332]/85 leading-relaxed">{termsText.termsPrivacyBody}</p>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    if (currentView === 'privacy' || currentView === 'contact') {
       return (
         <div className="max-w-3xl mx-auto px-4 py-12">
           <div className="bg-white rounded-3xl border border-[#1B4332]/10 p-8 space-y-6">
@@ -1924,7 +2023,7 @@ export default function App() {
                 <button type="submit" className="px-6 py-2.5 rounded-xl bg-[#1B4332] text-white text-sm font-bold">{t.sendMessageBtn}</button>
               </form>
             ) : (
-              <p className="text-sm text-[#1B4332]/85 leading-relaxed">{t.footerTagline}</p>
+              <p className="text-sm text-[#1B4332]/85 leading-relaxed">{termsText.termsPrivacyBody}</p>
             )}
           </div>
         </div>
@@ -2023,7 +2122,7 @@ export default function App() {
                 {LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
               </select>
             </div>
-            <div className="hidden sm:flex items-center bg-[#F5F0E6] rounded-lg px-2 py-1">
+            <div className="flex items-center bg-[#F5F0E6] rounded-lg px-2 py-1">
               <select
                 value={preferredCurrency}
                 onChange={(e) => {
@@ -2075,7 +2174,7 @@ export default function App() {
                       <div key={it.id} className="flex items-center justify-between text-xs bg-white rounded-xl px-3 py-2">
                         <span className="truncate font-semibold">{it.title}</span>
                         <div className="flex items-center gap-2">
-                          <span className="font-bold">{formatPrice(it.price, it.currency || group.currency)}</span>
+                          <span className="font-bold">{formatPrice(it.displayPrice, group.currency)}</span>
                           <button type="button" onClick={() => toggleBundle(it.id)} className="text-red-600 text-[10px] font-bold">{t.removeLabel}</button>
                         </div>
                       </div>
@@ -2134,10 +2233,10 @@ export default function App() {
               <div className="flex flex-wrap gap-2">
                 <span className="px-2.5 py-1 rounded-full bg-[#F5F0E6] font-bold">
                   {detailItem.type === 'bid'
-                    ? `${formatPrice(detailItem.currentBid || detailItem.price, detailItem.currency || getCurrencyForCountry(detailItem.country))} (BID)`
+                    ? `${formatConvertedPrice(detailItem.currentBid || detailItem.price, detailItem.currency || getCurrencyForCountry(detailItem.country))} (BID)`
                     : detailItem.type === 'free'
                       ? t.typeFree
-                      : formatPrice(detailItem.price, detailItem.currency || getCurrencyForCountry(detailItem.country))}
+                      : formatConvertedPrice(detailItem.price, detailItem.currency || getCurrencyForCountry(detailItem.country))}
                 </span>
                 <span className="px-2.5 py-1 rounded-full bg-[#F5F0E6] font-bold">{translateCondition(detailItem.condition)}</span>
                 {detailItem.dimensions && <span className="px-2.5 py-1 rounded-full bg-[#F5F0E6] font-bold">{detailItem.dimensions}</span>}
