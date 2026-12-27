@@ -140,6 +140,7 @@ const UI_STRINGS = {
     editTitle: 'Edit Listing',
     cancelBtn: 'Cancel',
     listingTitleLabel: 'Listing Title *',
+    listingTitlePlaceholder: 'e.g. Solid oak timber planks, sofa, window...',
     descriptionLabel: 'Describe the item, material, or condition...',
     photoLabel: 'Add Photo (max 10 MB, auto-compressed)',
     removePhoto: 'Remove photo',
@@ -149,6 +150,9 @@ const UI_STRINGS = {
     typeBid: 'Auction (BID)',
     startingBidLabel: 'Starting Bid (EUR) *',
     durationLabel: 'Auction Duration (60 min – 7 days) *',
+    unitMinutes: 'Minutes (min 60)',
+    unitHours: 'Hours (max 168)',
+    unitDays: 'Days (max 7)',
     confirmAuctionTitle: 'Confirm Auction Settings',
     confirmAuctionBtn: 'Yes, Publish Auction',
     placeBid: 'Place Bid',
@@ -232,6 +236,7 @@ const UI_STRINGS = {
     editTitle: 'Editează Anunțul',
     cancelBtn: 'Anulează',
     listingTitleLabel: 'Titlul anunțului *',
+    listingTitlePlaceholder: 'ex. Scânduri stejar, canapea, fereastră...',
     descriptionLabel: 'Descrie produsul, materialul sau starea acestuia...',
     photoLabel: 'Adaugă poză (max 10 MB, se comprimă automat)',
     removePhoto: 'Șterge poza',
@@ -241,6 +246,9 @@ const UI_STRINGS = {
     typeBid: 'Licitație (BID)',
     startingBidLabel: 'Preț de pornire (EUR) *',
     durationLabel: 'Durata licitației (60 min – 7 zile) *',
+    unitMinutes: 'Minute (min 60)',
+    unitHours: 'Ore (max 168)',
+    unitDays: 'Zile (max 7)',
     confirmAuctionTitle: 'Confirmă detaliile licitației',
     confirmAuctionBtn: 'Da, publică licitația',
     placeBid: 'Licitează',
@@ -295,6 +303,42 @@ const UI_STRINGS = {
     delete: 'Șterge',
     logOut: 'Deconectare',
     deleteAccount: 'Șterge contul',
+  },
+};
+
+const SUBCATEGORY_TRANSLATIONS = {
+  ro: {
+    'Timber and wood': 'Cherestea și lemn',
+    'Bricks & blocks': 'Cărămizi și blocuri',
+    'Doors & windows': 'Uși și ferestre',
+    'Tiles & flooring': 'Gresie, faianță și parchet',
+    'Tools & hardware': 'Unelte și feronerie',
+    'Tables & chairs': 'Mese și scaune',
+    'Sofas & beds': 'Canapele și paturi',
+    'Wardrobes': 'Dulapuri',
+    'Outdoor furniture': 'Mobilier exterior',
+    'Home appliances': 'Electrocasnice',
+    'Lighting': 'Iluminat',
+    'Computers & phones': 'Calculatoare și telefoane',
+    'Audio': 'Audio',
+    'Plants & soil': 'Plante și pământ',
+    'Fencing': 'Garduri',
+    'Garden tools': 'Unelte de grădină',
+    'Greenhouses': 'Sere',
+    'Clothes': 'Haine',
+    'Sneakers & shoes': 'Adidași și încălțăminte',
+    'Bags & accessories': 'Genți și accesorii',
+    'Toys & games': 'Jucării și jocuri',
+    'Baby gear': 'Articole bebeluși',
+    'Kids furniture': 'Mobilier copii',
+    'Bicycles': 'Biciclete',
+    'Scooters': 'Trotinete',
+    'Fitness & outdoor': 'Fitness și exterior',
+    'Books': 'Cărți',
+    'Paintings & art': 'Tablouri și artă',
+    'Collectibles': 'Colecții',
+    'General': 'General',
+    'Misc': 'Diverse',
   },
 };
 
@@ -659,6 +703,13 @@ export default function App() {
   }, [activeChatItem, user]);
 
   const t = { ...UI_STRINGS.en, ...(UI_STRINGS[language] || {}) };
+
+  const translateSubcategory = (sub) => {
+    const map = SUBCATEGORY_TRANSLATIONS[language];
+    if (map && map[sub]) return map[sub];
+    if (sub === 'Timber and wood' && t.subTimber) return t.subTimber;
+    return sub;
+  };
 
   const showToast = (msg) => {
     setToast(msg);
@@ -1146,11 +1197,29 @@ export default function App() {
     const msg = chatInput.trim();
     setChatInput('');
 
+    // Anunț demo fără proprietar real în Supabase -> salvare locală
+    if (!activeChatItem.user_id) {
+      setChatMessages((prev) => ({
+        ...prev,
+        [activeChatItem.id]: [
+          ...(prev[activeChatItem.id] || []),
+          {
+            id: `local-msg-${Date.now()}`,
+            fromMe: true,
+            senderName: user.name || 'Member',
+            text: msg,
+            isOffer: false,
+          },
+        ],
+      }));
+      return;
+    }
+
     const { error } = await supabase.from('messages').insert({
       listing_id: String(activeChatItem.id),
       sender_id: user.id,
       sender_name: user.name || 'Member',
-      receiver_id: activeChatItem.user_id || null,
+      receiver_id: activeChatItem.user_id,
       content: msg,
       is_offer: false,
     });
@@ -1166,21 +1235,43 @@ export default function App() {
       return;
     }
     if (!activeChatItem || activeChatItem.type !== 'sale') return;
+
     const amount = Number(customAmount !== undefined ? customAmount : offerPrice);
     const minAllowed = Math.ceil(activeChatItem.price * 0.5);
     if (!amount || amount < minAllowed) {
       setOfferError(`${t.minOfferError || 'Offer must be at least 50%'} (€${minAllowed}).`);
       return;
     }
+
     setOfferError('');
     const discountPct = Math.round(((activeChatItem.price - amount) / activeChatItem.price) * 100);
     const offerText = `Offer: €${amount}${discountPct > 0 ? ` (-${discountPct}%)` : ''}`;
+
+    // Anunț demo fără proprietar real în Supabase -> salvare locală
+    if (!activeChatItem.user_id) {
+      setChatMessages((prev) => ({
+        ...prev,
+        [activeChatItem.id]: [
+          ...(prev[activeChatItem.id] || []),
+          {
+            id: `local-offer-${Date.now()}`,
+            fromMe: true,
+            senderName: user.name || 'Member',
+            text: `${offerText} (demo listing)`,
+            isOffer: true,
+          },
+        ],
+      }));
+      setOfferPrice(String(amount));
+      showToast('Demo listing: offer saved locally.');
+      return;
+    }
 
     const { error } = await supabase.from('messages').insert({
       listing_id: String(activeChatItem.id),
       sender_id: user.id,
       sender_name: user.name || 'Member',
-      receiver_id: activeChatItem.user_id || null,
+      receiver_id: activeChatItem.user_id,
       content: offerText,
       is_offer: true,
     });
@@ -1189,6 +1280,7 @@ export default function App() {
       showToast(`Offer error: ${error.message}`);
       return;
     }
+
     setOfferPrice(String(amount));
     showToast(t.offerSent || 'Offer sent to seller!');
   };
@@ -1515,7 +1607,7 @@ export default function App() {
                     required
                     value={formTitle}
                     onChange={(e) => setFormTitle(e.target.value)}
-                    placeholder={t.listingTitleLabel}
+                    placeholder={t.listingTitlePlaceholder}
                     className={inputClass}
                   />
                 </div>
@@ -1573,7 +1665,7 @@ export default function App() {
                     className={inputClass}
                   >
                     {selectedCatObj.subs.map((sub) => (
-                      <option key={sub} value={sub}>{sub === 'Timber and wood' ? t.subTimber || sub : sub}</option>
+                      <option key={sub} value={sub}>{translateSubcategory(sub)}</option>
                     ))}
                   </select>
                 </div>
@@ -1633,9 +1725,9 @@ export default function App() {
                         onChange={(e) => setFormBidDurationUnit(e.target.value)}
                         className={inputClass}
                       >
-                        <option value="minutes">Minutes (min 60)</option>
-                        <option value="hours">Hours (max 168)</option>
-                        <option value="days">Days (max 7)</option>
+                        <option value="minutes">{t.unitMinutes}</option>
+                        <option value="hours">{t.unitHours}</option>
+                        <option value="days">{t.unitDays}</option>
                       </select>
                     </div>
                   </div>
@@ -1706,7 +1798,7 @@ export default function App() {
                   type="text"
                   value={formPostalCode}
                   onChange={(e) => setFormPostalCode(e.target.value)}
-                  placeholder="Postal / ZIP Code (optional)"
+                  placeholder={t.postalCodeLabel}
                   className={inputClass}
                 />
 
